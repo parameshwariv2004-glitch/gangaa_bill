@@ -143,10 +143,11 @@ public class InvoiceService {
     }
 
     // GET INVOICE BY ID
-    public Invoice getInvoiceById(Integer id) {
+    @Transactional(readOnly = true)
+public Invoice getInvoiceById(Integer id) {
 
-        return invoiceRepository.findById(id).orElse(null);
-    }
+    return invoiceRepository.findByIdWithItems(id).orElse(null);
+}
 
     // DELETE INVOICE
     @Transactional

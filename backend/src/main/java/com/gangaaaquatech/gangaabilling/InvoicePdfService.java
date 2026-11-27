@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.*;
 
+
 @Service
 public class InvoicePdfService {
 
@@ -61,9 +62,11 @@ public class InvoicePdfService {
     public byte[] generateInvoicePdf(Integer invoiceId)
             throws Exception {
 
-        Invoice invoice = invoiceRepository.findById(invoiceId)
-                .orElseThrow(() ->
-                        new RuntimeException("Invoice not found"));
+      
+     Invoice invoice = invoiceRepository.findByIdWithItems(invoiceId)
+        .orElseThrow(() ->
+                new RuntimeException("Invoice not found"));
+
 
         boolean isEstimate =
                 "ESTIMATE".equalsIgnoreCase(
