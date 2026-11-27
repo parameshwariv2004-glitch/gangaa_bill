@@ -11,7 +11,11 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/invoices")
-@CrossOrigin(origins = {"http://127.0.0.1:5500", "http://localhost:5500"})
+@CrossOrigin(origins = {
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://gangaabill-frontend.vercel.app"
+})
 public class InvoiceController {
 
     @Autowired

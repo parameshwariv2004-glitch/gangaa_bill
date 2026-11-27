@@ -137,10 +137,14 @@ public class InvoiceService {
     }
 
     // GET ALL INVOICES
+ 
+    // GET ALL INVOICES
+    @Transactional(readOnly = true)
     public List<Invoice> getAllInvoices() {
 
-        return invoiceRepository.findAll();
+        return invoiceRepository.findAllWithItems();
     }
+
 
     // GET INVOICE BY ID
     @Transactional(readOnly = true)
