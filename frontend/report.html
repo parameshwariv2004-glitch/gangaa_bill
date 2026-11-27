@@ -553,8 +553,8 @@ function renderMonthly() {
 async function loadReports() {
     try {
         const [billResponse, productResponse] = await Promise.all([
-            fetch("http://localhost:8080/invoices"),
-            fetch("http://localhost:8080/api/products")
+            fetch("https://gangaa-bill.onrender.com/invoices"),
+            fetch("https://gangaa-bill.onrender.com/api/products")
         ]);
 
         if (!billResponse.ok || !productResponse.ok) {
