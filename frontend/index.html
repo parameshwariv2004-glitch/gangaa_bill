@@ -1,0 +1,782 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gangaa Aqua Tech - Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fa;
+            color: #263746;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: #103b50;
+            color: white;
+            padding: 25px 18px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.5;
+            padding: 10px;
+            font-family: 'Times New Roman', Times, serif;
+            
+        }
+
+        .logo span {
+            display: block;
+            font-size: 11px;
+            color: #8bd5e5;
+            letter-spacing: 3px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .menu {
+            margin-top: 40px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 15px;
+            color: #d7e9ee;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 20px;
+            transition: 0.3s;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #087e9b;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .topbar h1 {
+            font-size: 30px;
+            color: #103b50;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .topbar p {
+            color: #84939b;
+            margin-top: 8px;
+            font-size: 20px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .date {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+            font-size: 13px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        /* WELCOME */
+
+        .welcome {
+            background: linear-gradient(120deg, #103b50, #087e9b);
+            color: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .welcome h2 {
+            font-size: 23px;
+            margin-bottom: 10px;
+            font-family: 'Times New Roman', Times, serif;
+            
+        }
+
+        .welcome p {
+            color: #d5edf2;
+            font-size: 14px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #e6ebef;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.03);
+        }
+
+        .card .icon {
+            width: 42px;
+            height: 42px;
+            background: #e8f6f9;
+            color: #087e9b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            font-size: 21px;
+            margin-bottom: 15px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .card p {
+            color: #84939b;
+            font-size: 15px;
+            font-family: 'Times New Roman', Times, serif;
+            
+        }
+
+        .card h2 {
+            margin-top: 10px;
+            font-size: 23px;
+            color: #103b50;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        /* CONTENT GRID */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #e6ebef;
+
+        }
+
+        .section h3 {
+            color: #103b50;
+            margin-bottom: 20px;
+            font-size: 17px;
+        }
+
+        /* TABLE */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 13px 8px;
+            background: #f1f7f9;
+            color: #607782;
+            font-size: 15px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        td {
+            padding: 15px 8px;
+            border-bottom: 1px solid #edf1f3;
+            font-size: 15px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .status {
+            background: #e6f8ed;
+            color: #23934e;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        /* QUICK ACTIONS */
+
+        .quick-actions {
+            display: grid;
+            gap: 13px;
+        }
+
+        .action {
+            padding: 17px;
+            border: 1px solid #e1e9ed;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .action:hover {
+            background: #edf8fa;
+            border-color: #087e9b;
+        }
+
+        .action-icon {
+            background: #e8f6f9;
+            color: #087e9b;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .action h4 {
+            font-size: 17px;
+            color: #103b50;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .action p {
+            font-size: 14px;
+            color: #84939b;
+            margin-top: 5px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .menu {
+                margin-top: 20px;
+                display: flex;
+                overflow-x: auto;
+            }
+
+            .menu a {
+                white-space: nowrap;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            GANGAA
+            <br>
+            AQUA TECH
+            <span>BILLING SOFTWARE</span>
+        </div>
+
+        <nav class="menu">
+
+            <a href="index.html" class="active">
+                ◈ Dashboard
+            </a>
+
+            <a href="product.html">
+                ▣ Products
+            </a>
+
+            <a href="billing.html">
+                ▤ Create Bill
+            </a>
+
+            <a href="history.html">
+                ◷ Bill History
+            </a>
+
+            <a href="report.html">
+                ▥ Reports & Profit
+            </a>
+
+            
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- TOPBAR -->
+
+        <div class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your business overview.</p>
+            </div>
+
+            <div class="date" id="currentDate"></div>
+
+        </div>
+
+
+        <!-- WELCOME -->
+
+        <section class="welcome">
+
+            <h2>Welcome to Gangaa Aqua Tech!</h2>
+
+            <p>
+                Manage your products, billing, sales and business
+                performance in one place.
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats">
+
+            <div class="card">
+
+                <div class="icon">₹</div>
+
+                <p>Today's Sales</p>
+
+             <h2 id="todaySales">₹0.00</h2>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="icon">▤</div>
+
+                <p>Total Bills</p>
+
+                	<h2 id="totalBills">0</h2>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="icon">▣</div>
+
+                <p>Total Products</p>
+
+                <h2 id="totalProducts">0</h2>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="icon">↗</div>
+
+                <p>Monthly Profit</p>
+
+                	<h2 id="monthlyProfit">₹0.00</h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- LOWER CONTENT -->
+
+        <section class="content-grid">
+
+
+            <!-- RECENT BILLS -->
+
+            <div class="section">
+
+                <h3>Recent Bills</h3>
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Bill No</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="recentBills">
+
+    <tr>
+        <td colspan="4" style="text-align:center;color:#84939b">
+            Loading bills...
+        </td>
+    </tr>
+
+</tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- QUICK ACTIONS -->
+
+            <div class="section">
+
+                <h3>Quick Actions</h3>
+
+                <div class="quick-actions">
+
+                    <div class="action"
+                        onclick="location.href='product.html'">
+
+                        <div class="action-icon">＋</div>
+
+                        <div>
+                            <h4>Add New Product</h4>
+                            <p>Add products and update prices</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="action"
+                        onclick="location.href='billing.html'">
+
+                        <div class="action-icon">▤</div>
+
+                        <div>
+                            <h4>Create New Bill</h4>
+                            <p>Generate customer invoice</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="action"
+                        onclick="location.href='history.html'">
+
+                        <div class="action-icon">◷</div>
+
+                        <div>
+                            <h4>View Bill History</h4>
+                            <p>Check previous transactions</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="action"
+                        onclick="location.href='report.html'">
+
+                        <div class="action-icon">▥</div>
+
+                        <div>
+                            <h4>View Reports</h4>
+                            <p>Check monthly and yearly profit</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+        <!-- LOW STOCK ALERT -->
+
+<section class="section" style="margin-top:20px;">
+
+    <h3>⚠ Low Stock Alert</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Product Code</th>
+                <th>Available Stock</th>
+                <th>Minimum Stock</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="lowStockTable">
+            <tr>
+                <td colspan="5" style="text-align:center">
+                    Loading products...
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+</section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+let bills = [];
+let products = [];
+
+const money = value =>
+    "₹" + Number(value || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+function getLocalDate(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+// Today's Sales
+function showTodaySales() {
+    const today = getLocalDate();
+
+    const todayBills = bills.filter(
+        bill => String(bill.billDate).slice(0, 10) === today
+    );
+
+    const total = todayBills.reduce(
+        (sum, bill) => sum + Number(bill.totalAmount || 0), 0
+    );
+
+    document.getElementById("todaySales").textContent = money(total);
+}
+
+// Total Bills
+function showTotalBills() {
+    document.getElementById("totalBills").textContent = bills.length;
+}
+
+// Total Products
+function showTotalProducts() {
+    document.getElementById("totalProducts").textContent = products.length;
+}
+
+// Monthly Profit
+function showMonthlyProfit() {
+    const currentMonth = getLocalDate().slice(0, 7);
+
+    const monthlyBills = bills.filter(
+        bill => String(bill.billDate).slice(0, 7) === currentMonth
+    );
+
+    const profit = monthlyBills.reduce((sum, bill) => {
+
+        return sum + (bill.items || []).reduce((itemSum, item) => {
+
+            const product = products.find(
+                p => Number(p.productId) === Number(item.productId)
+            );
+
+            const purchasePrice = Number(product?.purchasePrice || 0);
+
+            return itemSum +
+                ((Number(item.unitPrice) - purchasePrice) *
+                Number(item.quantity || 0));
+
+        }, 0);
+
+    }, 0);
+
+    document.getElementById("monthlyProfit").textContent = money(profit);
+}
+
+// Recent Bills
+function showRecentBills() {
+    const tbody = document.getElementById("recentBills");
+
+    const recent = [...bills]
+        .sort((a, b) => new Date(b.billDate) - new Date(a.billDate))
+        .slice(0, 5);
+
+    if (recent.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" style="text-align:center">
+                    No bills available yet
+                </td>
+            </tr>`;
+        return;
+    }
+
+    tbody.innerHTML = recent.map(bill => `
+        <tr>
+            <td>GAT-${String(bill.invoiceId).padStart(4, "0")}</td>
+            <td>${bill.customerName || "Walk-in Customer"}</td>
+            <td>${money(bill.totalAmount)}</td>
+            <td><span class="status">Saved</span></td>
+        </tr>
+    `).join("");
+}
+
+// Low Stock Alert
+function showLowStock() {
+    const tbody = document.getElementById("lowStockTable");
+
+    const lowStockProducts = products.filter(product =>
+        Number(product.stockQuantity || 0) <=
+        Number(product.lowStockLimit || 0)
+    );
+
+    if (lowStockProducts.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center;color:#23934e">
+                    All products have sufficient stock!
+                </td>
+            </tr>`;
+        return;
+    }
+
+    tbody.innerHTML = lowStockProducts.map(product => {
+
+        const stock = Number(product.stockQuantity || 0);
+        const limit = Number(product.lowStockLimit || 0);
+
+        const status = stock === 0 ? "Out of Stock" : "Low Stock";
+
+        return `
+            <tr>
+                <td>${product.productName}</td>
+                <td>${product.productCode || "-"}</td>
+                <td>${stock}</td>
+                <td>${limit}</td>
+                <td>
+                    <span style="background:#fff0e6;color:#d35400;
+                    padding:6px 10px;border-radius:20px;font-size:11px">
+                        ${status}
+                    </span>
+                </td>
+            </tr>`;
+    }).join("");
+}
+
+// Load Dashboard
+async function loadDashboard() {
+    try {
+        const [billResponse, productResponse] = await Promise.all([
+            fetch("http://localhost:8080/invoices"),
+            fetch("http://localhost:8080/api/products")
+        ]);
+
+        if (!billResponse.ok || !productResponse.ok) {
+            throw new Error("API loading failed");
+        }
+
+        bills = await billResponse.json();
+        products = await productResponse.json();
+
+        showTodaySales();
+        showTotalBills();
+        showTotalProducts();
+        showMonthlyProfit();
+        showRecentBills();
+        showLowStock();
+
+    } catch (error) {
+        console.error("Dashboard Error:", error);
+
+        document.getElementById("lowStockTable").innerHTML = `
+            <tr><td colspan="5">Unable to load products</td></tr>`;
+
+        document.getElementById("recentBills").innerHTML = `
+            <tr><td colspan="4">Unable to load bills</td></tr>`;
+    }
+}
+
+// Current Date
+document.getElementById("currentDate").textContent =
+    new Date().toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+
+loadDashboard();
+
+
+</script>
+
+</body>
+</html>

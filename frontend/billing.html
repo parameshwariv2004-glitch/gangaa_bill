@@ -1,0 +1,1067 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gangaa Aqua Tech - Billing</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 18px;
+    background: #f2f7f9;
+    color: #1e293b;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    background: #103b50;
+    color: white;
+    padding: 25px 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px;
+    margin: 8px 0;
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 19px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #087e9b;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 32px;
+    color: #103b50;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    margin-bottom: 22px;
+}
+
+.card h2 {
+    margin-top: 0;
+    color: #087e9b;
+    font-size: 25px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+label {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 18px;
+    outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #087e9b;
+}
+
+textarea {
+    resize: vertical;
+}
+
+button {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 18px;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 18px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.add-btn {
+    background: #087e9b;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.remove-btn {
+    background: #dc3545;
+    color: white;
+    padding: 8px 12px;
+}
+
+.save-btn {
+    background: #087e9b;
+    color: white;
+}
+
+.print-btn {
+    background: #198754;
+    color: white;
+}
+
+.new-btn {
+    background: #64748b;
+    color: white;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    min-width: 650px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+th,
+td {
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    text-align: center;
+    font-size: 17px;
+}
+
+th {
+    background: #e8f5f8;
+    color: #103b50;
+    font-size: 18px;
+}
+
+td input,
+td select {
+    min-width: 90px;
+}
+
+.summary {
+    width: 350px;
+    max-width: 100%;
+    margin-left: auto;
+    margin-top: 20px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 19px;
+}
+
+.summary-row input {
+    width: 120px;
+    text-align: right;
+}
+
+.grand-total {
+    border-top: 2px solid #087e9b;
+    font-size: 24px;
+    font-weight: bold;
+    color: #087e9b;
+    padding-top: 15px;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.invoice-no {
+    background: #e8f5f8;
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    color: #103b50;
+}
+
+.empty-message {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.billing-options {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.billing-option {
+    flex: 1;
+    padding: 18px;
+    background: white;
+    border: 2px solid #cbd5e1;
+    color: #103b50;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+.billing-option.selected {
+    border-color: #087e9b;
+    background: #e8f5f8;
+    color: #087e9b;
+}
+
+@media(max-width: 850px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .sidebar a {
+        display: inline-block;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header h1 {
+        font-size: 26px;
+    }
+}
+
+@media(max-width:600px) {
+    .billing-options {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    .sidebar,
+    .no-print,
+    .header {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        font-size: 16px;
+    }
+
+    .main {
+        margin: 0;
+        padding: 0;
+    }
+
+    .card {
+        box-shadow: none;
+        border: none;
+        padding: 10px;
+    }
+
+    input,
+    select,
+    textarea {
+        border: none;
+        padding: 2px;
+        appearance: none;
+    }
+
+    .remove-btn {
+        display: none;
+    }
+
+    table {
+        min-width: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar no-print">
+    <div class="logo">GANGAA<br>AQUA TECH</div>
+
+    <a href="index.html">Dashboard</a>
+    <a href="product.html">Products</a>
+    <a href="billing.html" class="active">Create Bill</a>
+    <a href="history.html">Bill History</a>
+    <a href="report.html">Reports</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <h1>Create New Bill</h1>
+        <div class="invoice-no">
+            Invoice: <span id="invoiceNo"></span>
+        </div>
+    </div>
+
+    <!-- BILLING TYPE SELECTION -->
+
+    <div class="billing-options no-print" id="billingOptions">
+
+        <button class="billing-option"
+            id="gstOption"
+            onclick="selectBillingType('GST')">
+            GST BILLING
+        </button>
+
+        <button class="billing-option"
+            id="estimateOption"
+            onclick="selectBillingType('ESTIMATE')">
+            ESTIMATE BILLING
+        </button>
+
+    </div>
+
+    <!-- CUSTOMER DETAILS -->
+
+    <div class="card bill-form hidden" id="customerCard">
+
+        <h2>Customer Details</h2>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>Customer Name *</label>
+                <input type="text" id="customer"
+                    placeholder="Enter customer name">
+            </div>
+
+            <div class="field">
+                <label>Phone Number</label>
+                <input type="tel" id="phone"
+                    placeholder="Enter phone number">
+            </div>
+
+            <div class="field">
+                <label>Invoice Date</label>
+                <input type="date" id="date">
+            </div>
+
+            <div class="field">
+                <label>Payment Mode</label>
+                <select id="paymentMode">
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Card">Card</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Credit">Credit</option>
+                </select>
+            </div>
+
+            <div class="field" style="grid-column:1/-1">
+                <label>Customer Address</label>
+                <textarea id="address" rows="2"
+                    placeholder="Enter address"></textarea>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PRODUCT DETAILS -->
+
+    <div class="card bill-form hidden" id="productCard">
+
+        <h2>Product Details</h2>
+
+        <button class="add-btn no-print" onclick="addProductRow()">
+            + Add Product
+        </button>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Product</th>
+                        <th>Price (₹)</th>
+                        <th>Quantity</th>
+                        <th>Amount (₹)</th>
+                        <th class="no-print">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="productRows"></tbody>
+            </table>
+        </div>
+
+        <div id="emptyMessage" class="empty-message">
+            Click + Add Product to select a product.
+        </div>
+
+        <!-- SUMMARY -->
+
+        <div class="summary">
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong>₹ <span id="subtotal">0.00</span></strong>
+            </div>
+
+            <!-- GST FIELDS ONLY -->
+
+            <div id="gstFields" class="hidden">
+
+                <div class="summary-row">
+                    <label for="gstRate">GST (%)</label>
+
+                    <input type="number"
+                        id="gstRate"
+                        value="18"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        oninput="calculateTotal()">
+                </div>
+
+                <div class="summary-row">
+                    <span>CGST Amount</span>
+                    <strong>₹ <span id="cgstAmount">0.00</span></strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>SGST Amount</span>
+                    <strong>₹ <span id="sgstAmount">0.00</span></strong>
+                </div>
+
+            </div>
+
+            <div class="summary-row grand-total">
+                <span>Grand Total</span>
+                <span>₹ <span id="grandTotal">0.00</span></span>
+            </div>
+
+        </div>
+
+        <!-- ACTION BUTTONS -->
+
+        <div class="actions no-print">
+
+            <button class="save-btn"
+                id="saveButton"
+                onclick="saveBill()">
+                Save Bill
+            </button>
+
+            <button class="print-btn" onclick="printBill()">
+                Print Bill
+            </button>
+
+            <button class="new-btn" onclick="newBill()">
+                New Bill
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let products = [];
+let billingType = "";
+let currentBillSaved = false;
+let currentInvoiceId = null;
+
+/* INVOICE NUMBER */
+
+function setInitialValues() {
+
+    document.getElementById("invoiceNo").textContent = "New";
+
+    document.getElementById("date").value =
+        new Date().toISOString().split("T")[0];
+}
+
+/* BILLING TYPE SELECTION */
+
+function selectBillingType(type) {
+
+    if (currentBillSaved) {
+        alert("Please click New Bill before changing billing type.");
+        return;
+    }
+
+    billingType = type;
+
+    document.getElementById("customerCard")
+        .classList.remove("hidden");
+
+    document.getElementById("productCard")
+        .classList.remove("hidden");
+
+    document.getElementById("gstOption")
+        .classList.toggle("selected", type === "GST");
+
+    document.getElementById("estimateOption")
+        .classList.toggle("selected", type === "ESTIMATE");
+
+    document.getElementById("gstFields")
+        .classList.toggle("hidden", type !== "GST");
+
+    document.getElementById("gstRate").value =
+        type === "GST" ? 18 : 0;
+
+    calculateTotal();
+}
+
+/* LOAD PRODUCTS */
+
+async function addProductRow() {
+
+    if (currentBillSaved) {
+        alert("Please click New Bill before adding products.");
+        return;
+    }
+
+    if (!billingType) {
+        alert("Please select billing type first.");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8080/api/products"
+        );
+
+        if (!response.ok) {
+            throw new Error("Product API failed");
+        }
+
+        const apiProducts = await response.json();
+
+        products = apiProducts.map(p => ({
+            code: String(p.productId),
+            name: p.productName,
+            selling: Number(p.productPrice),
+            purchase: 0,
+            quantity: Number(p.stockQuantity)
+        }));
+
+        if (products.length === 0) {
+            alert("No products found.");
+            return;
+        }
+
+        const tbody = document.getElementById("productRows");
+        const row = document.createElement("tr");
+
+        let options = '<option value="">Select Product</option>';
+
+        products.forEach((product, index) => {
+
+            options += `
+                <option value="${index}">
+                    ${escapeHTML(product.name)}
+                </option>
+            `;
+
+        });
+
+        row.innerHTML = `
+            <td class="serial"></td>
+
+            <td>
+                <select class="product-select"
+                    onchange="selectProduct(this)">
+                    ${options}
+                </select>
+            </td>
+
+            <td>
+                <input type="number"
+                    class="price"
+                    min="0"
+                    step="0.01"
+                    placeholder="Price"
+                    oninput="calculateRow(this)">
+            </td>
+
+            <td>
+                <input type="number"
+                    class="quantity"
+                    min="1"
+                    value="1"
+                    oninput="calculateRow(this)">
+            </td>
+
+            <td class="amount">0.00</td>
+
+            <td class="no-print">
+                <button class="remove-btn"
+                    onclick="removeRow(this)">
+                    Remove
+                </button>
+            </td>
+        `;
+
+        tbody.appendChild(row);
+
+        document.getElementById("emptyMessage").style.display = "none";
+
+        updateSerialNumbers();
+        calculateTotal();
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to load products from Spring Boot.");
+
+    }
+}
+
+/* ESCAPE HTML */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+}
+
+/* SELECT PRODUCT */
+
+function selectProduct(select) {
+
+    let row = select.closest("tr");
+    let index = select.value;
+
+    if (index === "") {
+
+        row.querySelector(".price").value = "";
+        row.dataset.code = "";
+
+        calculateRow(row.querySelector(".quantity"));
+        return;
+    }
+
+    let product = products[Number(index)];
+
+    if (!product) return;
+
+    if (product.quantity <= 0) {
+
+        alert("Stock is not available!");
+
+        select.value = "";
+        row.querySelector(".price").value = "";
+        row.dataset.code = "";
+
+        calculateRow(row.querySelector(".quantity"));
+        return;
+    }
+
+    row.dataset.code = product.code;
+
+    row.querySelector(".price").value = product.selling;
+    row.querySelector(".quantity").value = 1;
+
+    calculateRow(row.querySelector(".quantity"));
+}
+
+/* ROW CALCULATION */
+
+function calculateRow(element) {
+
+    let row = element.closest("tr");
+
+    let price = Number(row.querySelector(".price").value) || 0;
+    let quantity = Number(row.querySelector(".quantity").value) || 0;
+
+    let amount = price * quantity;
+
+    row.querySelector(".amount").textContent =
+        amount.toFixed(2);
+
+    calculateTotal();
+}
+
+/* TOTAL CALCULATION */
+
+function calculateTotal() {
+
+    let subtotal = 0;
+
+    document.querySelectorAll("#productRows tr").forEach(row => {
+
+        let price = Number(row.querySelector(".price").value) || 0;
+        let quantity = Number(row.querySelector(".quantity").value) || 0;
+
+        subtotal += price * quantity;
+
+    });
+
+    let gstRate = billingType === "GST"
+        ? Number(document.getElementById("gstRate").value) || 0
+        : 0;
+
+    gstRate = Math.max(0, Math.min(100, gstRate));
+
+    let gstAmount = subtotal * gstRate / 100;
+
+    let cgst = gstAmount / 2;
+    let sgst = gstAmount / 2;
+
+    let grandTotal = subtotal + gstAmount;
+
+    document.getElementById("subtotal").textContent =
+        subtotal.toFixed(2);
+
+    document.getElementById("cgstAmount").textContent =
+        cgst.toFixed(2);
+
+    document.getElementById("sgstAmount").textContent =
+        sgst.toFixed(2);
+
+    document.getElementById("grandTotal").textContent =
+        grandTotal.toFixed(2);
+}
+
+/* REMOVE PRODUCT */
+
+function removeRow(button) {
+
+    if (currentBillSaved) return;
+
+    button.closest("tr").remove();
+
+    updateSerialNumbers();
+
+    if (document.querySelectorAll("#productRows tr").length === 0) {
+
+        document.getElementById("emptyMessage").style.display = "block";
+
+    }
+
+    calculateTotal();
+}
+
+/* SERIAL NUMBERS */
+
+function updateSerialNumbers() {
+
+    document.querySelectorAll("#productRows tr").forEach(
+        (row, index) => {
+
+            row.querySelector(".serial").textContent = index + 1;
+
+        }
+    );
+}
+
+/* SAVE BILL */
+
+async function saveBill() {
+
+    if (currentBillSaved) {
+        alert("This bill is already saved.");
+        return;
+    }
+
+    if (!billingType) {
+        alert("Please select GST Billing or Estimate Billing.");
+        return;
+    }
+
+    const saveButton = document.getElementById("saveButton");
+
+    if (saveButton.dataset.saving === "true") {
+        return;
+    }
+
+    let customer = document.getElementById("customer").value.trim();
+
+    if (!customer) {
+        alert("Please enter customer name.");
+        return;
+    }
+
+    let rows = document.querySelectorAll("#productRows tr");
+
+    if (rows.length === 0) {
+        alert("Please add at least one product.");
+        return;
+    }
+
+    let items = [];
+
+    for (let row of rows) {
+
+        let code = row.dataset.code;
+
+        let product = products.find(p => p.code === code);
+
+        let price = Number(row.querySelector(".price").value);
+        let quantity = Number(row.querySelector(".quantity").value);
+
+        if (!product ||
+            !Number.isFinite(price) ||
+            price <= 0 ||
+            !Number.isInteger(quantity) ||
+            quantity <= 0) {
+
+            alert("Please select valid products, prices and quantities.");
+            return;
+        }
+
+        if (quantity > product.quantity) {
+            alert("Insufficient stock for " + product.name);
+            return;
+        }
+
+        items.push({
+            productId: Number(product.code),
+            productName: product.name,
+            quantity: quantity,
+            unitPrice: price
+        });
+    }
+
+    let gstRate = billingType === "GST"
+        ? Number(document.getElementById("gstRate").value)
+        : 0;
+
+    if (!Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100) {
+        alert("Please enter a valid GST percentage.");
+        return;
+    }
+
+    let invoice = {
+
+        customerName: customer,
+
+        customerPhone: document.getElementById("phone").value.trim(),
+
+        customerAddress: document.getElementById("address").value.trim(),
+
+        paymentMode: document.getElementById("paymentMode").value,
+
+        billingType: billingType,
+
+        discountPercentage: 0,
+
+        gstPercentage: gstRate,
+
+        items: items
+
+    };
+
+    saveButton.dataset.saving = "true";
+    saveButton.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8080/invoices",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(invoice)
+            }
+        );
+
+        const responseText = await response.text();
+
+        console.log("API Status:", response.status);
+        console.log("API Response:", responseText);
+
+        if (!response.ok) {
+            throw new Error(
+                "HTTP " + response.status + ": " + responseText
+            );
+        }
+
+        const savedInvoice = JSON.parse(responseText);
+
+        currentBillSaved = true;
+
+        currentInvoiceId = savedInvoice.invoiceId;
+
+        document.getElementById("invoiceNo").textContent =
+            "GAT-" + String(savedInvoice.invoiceId).padStart(4, "0");
+
+        alert(
+            billingType + " bill saved successfully! Invoice ID: " +
+            savedInvoice.invoiceId
+        );
+
+    } catch (error) {
+
+        console.error("Invoice Save Error:", error);
+
+        alert("Save Failed: " + error.message);
+
+    } finally {
+
+        saveButton.dataset.saving = "false";
+        saveButton.disabled = false;
+
+    }
+}
+
+/* PRINT BILL */
+
+async function printBill() {
+
+    if (!currentBillSaved || !currentInvoiceId) {
+
+        alert("Please save the bill before printing.");
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch(
+            `http://localhost:8080/invoices/download/${currentInvoiceId}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to generate invoice PDF");
+        }
+
+        const pdfBlob = await response.blob();
+
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+
+        window.open(pdfUrl, "_blank");
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Unable to open Backend Invoice PDF.");
+
+    }
+}
+
+/* NEW BILL */
+
+function newBill() {
+
+    if (!confirm("Start a new bill?")) return;
+
+    currentBillSaved = false;
+    currentInvoiceId = null;
+    billingType = "";
+
+    document.getElementById("customer").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("address").value = "";
+
+    document.getElementById("paymentMode").value = "Cash";
+
+    document.getElementById("gstRate").value = 18;
+
+    document.getElementById("productRows").innerHTML = "";
+
+    document.getElementById("emptyMessage").style.display = "block";
+
+    document.getElementById("customerCard")
+        .classList.add("hidden");
+
+    document.getElementById("productCard")
+        .classList.add("hidden");
+
+    document.getElementById("gstFields")
+        .classList.add("hidden");
+
+    document.getElementById("gstOption")
+        .classList.remove("selected");
+
+    document.getElementById("estimateOption")
+        .classList.remove("selected");
+
+    document.getElementById("saveButton").disabled = false;
+
+    setInitialValues();
+
+    calculateTotal();
+}
+
+/* INITIALIZE */
+
+setInitialValues();
+calculateTotal();
+
+</script>
+
+</body>
+</html>
