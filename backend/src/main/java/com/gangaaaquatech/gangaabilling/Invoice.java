@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 public class Invoice {
@@ -20,6 +21,7 @@ public class Invoice {
     private String customerPhone;
     private String customerAddress;
     private String paymentMode;
+    private String technicianName;
 
     private LocalDateTime billDate = LocalDateTime.now();
 
@@ -38,6 +40,15 @@ public class Invoice {
     // GST Details
     private double gstPercentage = 18;
     private double gstAmount;
+
+    // Warranty Details
+        private Integer warrantyPeriodMonths;
+
+        private LocalDate installationDate;
+
+        private LocalDate warrantyExpiryDate;
+
+        private LocalDate nextServiceDate;
 
     @OneToMany(
         mappedBy = "invoice",
@@ -165,4 +176,46 @@ public class Invoice {
     public void setItems(List<InvoiceItem> items) {
         this.items = items;
     }
+        public String getTechnicianName() {
+        return technicianName;
+    }
+
+    public void setTechnicianName(String technicianName) {
+        this.technicianName = technicianName;
+    }
+
+
+    // Warranty Getters and Setters
+
+public Integer getWarrantyPeriodMonths() {
+    return warrantyPeriodMonths;
+}
+
+public void setWarrantyPeriodMonths(Integer warrantyPeriodMonths) {
+    this.warrantyPeriodMonths = warrantyPeriodMonths;
+}
+
+public LocalDate getInstallationDate() {
+    return installationDate;
+}
+
+public void setInstallationDate(LocalDate installationDate) {
+    this.installationDate = installationDate;
+}
+
+public LocalDate getWarrantyExpiryDate() {
+    return warrantyExpiryDate;
+}
+
+public void setWarrantyExpiryDate(LocalDate warrantyExpiryDate) {
+    this.warrantyExpiryDate = warrantyExpiryDate;
+}
+
+public LocalDate getNextServiceDate() {
+    return nextServiceDate;
+}
+
+public void setNextServiceDate(LocalDate nextServiceDate) {
+    this.nextServiceDate = nextServiceDate;
+}
 }

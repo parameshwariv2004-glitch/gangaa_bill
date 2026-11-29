@@ -213,6 +213,15 @@ button {
     background: #ffecec;
     color: #d33;
 }
+.whatsapp-btn {
+    background: #e2f8e9;
+    color: #128c45;
+    font-weight: bold;
+}
+
+.whatsapp-btn:hover {
+    background: #c9f0d6;
+}
 
 .empty {
     text-align: center;
@@ -641,7 +650,17 @@ function displayBills() {
         deleteBtn.textContent = "Delete";
         deleteBtn.onclick = () => deleteBill(bill.invoiceId);
 
-        actionCell.append(viewBtn, printBtn, deleteBtn);
+        const whatsappBtn = document.createElement("button");
+        whatsappBtn.className = "whatsapp-btn";
+        whatsappBtn.textContent = "WhatsApp";
+        whatsappBtn.onclick = () => shareInvoiceWhatsApp(bill.invoiceId);
+
+        actionCell.append(
+    viewBtn,
+    printBtn,
+    whatsappBtn,
+    deleteBtn
+);
         row.appendChild(actionCell);
 
         table.appendChild(row);
@@ -800,6 +819,108 @@ async function deleteBill(invoiceId) {
     } catch (error) {
         console.error(error);
         alert("Unable to delete invoice.");
+    }
+}
+
+// SHARE INVOICE THROUGH WHATSAPP
+async function shareInvoiceWhatsApp(invoiceId) {
+
+    const bill = bills.find(
+        b => Number(b.invoiceId) === Number(invoiceId)
+    );
+
+    if (!bill) {
+        alert("Invoice not found");
+        return;
+    }
+
+    let phone = String(bill.customerPhone || "")
+        .replace(/\D/g, "");
+
+    if (phone.length === 10) {
+        phone = "91" + phone;
+    } else if (phone.length === 11 && phone.startsWith("0")) {
+        phone = "91" + phone.substring(1);
+    }
+
+    if (!phone || phone.length < 10) {
+        alert("Customer phone number is not available.");
+        return;
+    }
+
+    const invoiceNo = "GAT-" +
+        String(invoiceId).padStart(4, "0");
+
+    const message =
+        `Dear ${bill.customerName || "Customer"},\n\n` +
+        `Thank you for choosing Gangaa Aqua Tech!\n` +
+        `Your Invoice Number: ${invoiceNo}\n` +
+        `Invoice Amount: Rs. ${formatMoney(bill.totalAmount)}\n\n` +
+        `Thank you for your business!`;
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/download/${invoiceId}`
+        );
+
+        if (!response.ok) {
+            throw new Error("PDF download failed");
+        }
+
+        const pdfBlob = await response.blob();
+
+        const pdfFile = new File(
+            [pdfBlob],
+            `Invoice_${invoiceNo}.pdf`,
+            { type: "application/pdf" }
+        );
+
+        if (
+            navigator.canShare &&
+            navigator.share &&
+            navigator.canShare({ files: [pdfFile] })
+        ) {
+
+            await navigator.share({
+                files: [pdfFile],
+                title: `Invoice ${invoiceNo}`,
+                text: message
+            });
+
+        } else {
+
+            const pdfUrl = URL.createObjectURL(pdfBlob);
+
+            const link = document.createElement("a");
+            link.href = pdfUrl;
+            link.download = `Invoice_${invoiceNo}.pdf`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
+
+            const whatsappURL =
+                `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+            window.open(whatsappURL, "_blank");
+
+            alert(
+                "PDF downloaded. Attach it in WhatsApp before sending."
+            );
+        }
+
+    } catch (error) {
+
+        if (error.name === "AbortError") {
+            return;
+        }
+
+        console.error("WhatsApp sharing error:", error);
+
+        alert("Unable to share invoice. Please try again.");
     }
 }
 

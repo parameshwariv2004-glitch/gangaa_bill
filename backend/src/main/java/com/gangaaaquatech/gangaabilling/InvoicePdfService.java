@@ -234,6 +234,16 @@ public class InvoicePdfService {
         companyCell.addElement(
                 new Paragraph("Gangaa Aqua Tech", boldFont)
         );
+        if (invoice.getTechnicianName() != null &&
+        !invoice.getTechnicianName().trim().isEmpty()) {
+
+    companyCell.addElement(
+            new Paragraph(
+                    "Technician: " + invoice.getTechnicianName(),
+                    normalFont
+            )
+    );
+}
 
         companyCell.addElement(
                 new Paragraph(
@@ -406,12 +416,38 @@ public class InvoicePdfService {
         totals.setWidths(new float[]{55, 45});
 
         // SUBTOTAL
-        addTotalRow(
-                totals,
-                "Subtotal",
-                invoice.getSubtotal(),
-                normalFont
-        );
+       // SUBTOTAL
+addTotalRow(
+        totals,
+        "Subtotal",
+        invoice.getSubtotal(),
+        normalFont
+);
+
+// DISCOUNT
+if (invoice.getDiscountPercentage() > 0) {
+
+    addTotalRow(
+            totals,
+            String.format(
+                    "Discount (%.2f%%)",
+                    invoice.getDiscountPercentage()
+            ),
+            -invoice.getDiscountAmount(),
+            normalFont
+    );
+}
+
+// AMOUNT AFTER DISCOUNT
+double amountAfterDiscount =
+        invoice.getSubtotal() - invoice.getDiscountAmount();
+
+addTotalRow(
+        totals,
+        "Amount After Discount",
+        amountAfterDiscount,
+        normalFont
+);
 
         // GST ROWS - GST BILL ONLY
         if (!isEstimate) {
@@ -480,6 +516,127 @@ public class InvoicePdfService {
         totals.addCell(grandValue);
 
         document.add(totals);
+
+        // WARRANTY DETAILS
+if (invoice.getInstallationDate() != null) {
+
+    Font warrantyHeadingFont = new Font(
+            Font.TIMES_ROMAN,
+            15,
+            Font.BOLD,
+            GREEN
+    );
+
+    Paragraph warrantyHeading = new Paragraph(
+            "Warranty Details",
+            warrantyHeadingFont
+    );
+
+    warrantyHeading.setSpacingBefore(15);
+    warrantyHeading.setSpacingAfter(8);
+
+    document.add(warrantyHeading);
+
+    PdfPTable warrantyTable = new PdfPTable(2);
+
+    warrantyTable.setWidthPercentage(100);
+    warrantyTable.setWidths(new float[]{50, 50});
+
+    DateTimeFormatter warrantyFormatter =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+    addProductCell(
+            warrantyTable,
+            "Installation Date",
+            boldFont,
+            Element.ALIGN_LEFT
+    );
+
+    addProductCell(
+            warrantyTable,
+            invoice.getInstallationDate().format(warrantyFormatter),
+            normalFont,
+            Element.ALIGN_LEFT
+    );
+
+    addProductCell(
+            warrantyTable,
+            "Warranty Period",
+            boldFont,
+            Element.ALIGN_LEFT
+    );
+
+    addProductCell(
+            warrantyTable,
+            invoice.getWarrantyPeriodMonths() == null
+                    ? ""
+                    : invoice.getWarrantyPeriodMonths() + " Months",
+            normalFont,
+            Element.ALIGN_LEFT
+    );
+
+    addProductCell(
+            warrantyTable,
+            "Warranty Expiry Date",
+            boldFont,
+            Element.ALIGN_LEFT
+    );
+
+    addProductCell(
+            warrantyTable,
+            invoice.getWarrantyExpiryDate() == null
+                    ? ""
+                    : invoice.getWarrantyExpiryDate().format(warrantyFormatter),
+            normalFont,
+            Element.ALIGN_LEFT
+    );
+
+    addProductCell(
+            warrantyTable,
+            "Next Service Date",
+            boldFont,
+            Element.ALIGN_LEFT
+    );
+
+    addProductCell(
+            warrantyTable,
+            invoice.getNextServiceDate() == null
+                    ? ""
+                    : invoice.getNextServiceDate().format(warrantyFormatter),
+            normalFont,
+            Element.ALIGN_LEFT
+    );
+
+    document.add(warrantyTable);
+}
+
+        // WARRANTY TERMS
+if (invoice.getInstallationDate() != null) {
+
+    Font warrantyTermsFont = new Font(
+            Font.TIMES_ROMAN,
+            10,
+            Font.BOLD,
+            TEXT
+    );
+
+    Paragraph warrantyTerms = new Paragraph(
+            "Warranty Terms: Warranty is valid for "
+                + (invoice.getWarrantyPeriodMonths() == null
+                ? "specified"
+                : invoice.getWarrantyPeriodMonths())
+
+            + " months from the date of installation. "
+            + "If regular service is not carried out once "
+            + "every 3 months, warranty will not be covered.",
+            warrantyTermsFont
+    );
+
+    warrantyTerms.setSpacingBefore(8);
+    warrantyTerms.setAlignment(Element.ALIGN_JUSTIFIED);
+
+    document.add(warrantyTerms);
+}
 
         // PLEASE NOTE - GST BILL ONLY
         if (!isEstimate) {

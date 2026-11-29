@@ -7,6 +7,7 @@ import java.util.Locale;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
 
 @Service
 public class InvoiceService {
@@ -23,19 +24,16 @@ public class InvoiceService {
 
         double total = 0;
 
-        // Validate customer name
         if (invoice.getCustomerName() == null ||
                 invoice.getCustomerName().trim().isEmpty()) {
-
             throw new RuntimeException("Please enter customer name");
         }
 
         invoice.setCustomerName(invoice.getCustomerName().trim());
 
-        // Set billing type
-        invoice.setBillingType(normalizeBillingType(invoice.getBillingType()));
+        invoice.setBillingType(
+                normalizeBillingType(invoice.getBillingType()));
 
-        // Validate products
         if (invoice.getItems() == null || invoice.getItems().isEmpty()) {
             throw new RuntimeException("Please add at least one product");
         }
@@ -57,7 +55,7 @@ public class InvoiceService {
             }
         }
 
-        // Reduce product stock and calculate subtotal
+        // Reduce stock and calculate subtotal
         for (InvoiceItem item : invoice.getItems()) {
 
             Product product = productRepository.findById(item.getProductId())
@@ -78,8 +76,46 @@ public class InvoiceService {
 
         calculateInvoiceTotals(invoice, total);
 
-        return invoiceRepository.save(invoice);
+// Calculate Warranty Dates
+calculateWarrantyDates(invoice);
+
+return invoiceRepository.save(invoice);
     }
+
+    // CALCULATE WARRANTY AND NEXT SERVICE DATE
+private void calculateWarrantyDates(Invoice invoice) {
+
+    LocalDate installationDate = invoice.getInstallationDate();
+
+    Integer warrantyMonths = invoice.getWarrantyPeriodMonths();
+
+    if (warrantyMonths != null && warrantyMonths <= 0) {
+        throw new RuntimeException("Invalid warranty period");
+    }
+
+    if (installationDate == null) {
+        invoice.setWarrantyExpiryDate(null);
+        invoice.setNextServiceDate(null);
+        return;
+    }
+
+    // Calculate Warranty Expiry Date
+    if (warrantyMonths != null) {
+
+        LocalDate expiryDate =
+                installationDate.plusMonths(warrantyMonths);
+
+        invoice.setWarrantyExpiryDate(expiryDate);
+    } else {
+        invoice.setWarrantyExpiryDate(null);
+    }
+
+    // Calculate Next Service Date (3 Months)
+    LocalDate nextServiceDate =
+            installationDate.plusMonths(3);
+
+    invoice.setNextServiceDate(nextServiceDate);
+}
 
     // NORMALIZE BILLING TYPE
     private String normalizeBillingType(String billingType) {
@@ -97,47 +133,69 @@ public class InvoiceService {
         return type;
     }
 
-    // CALCULATE GST OR ESTIMATE TOTAL
+    // CALCULATE DISCOUNT, GST AND GRAND TOTAL
     private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
 
         invoice.setSubtotal(subtotal);
 
-        // No discount
-        invoice.setDiscountAmount(0);
-        invoice.setDiscountPercentage(0);
-
-        String billingType = normalizeBillingType(invoice.getBillingType());
+        String billingType =
+                normalizeBillingType(invoice.getBillingType());
 
         invoice.setBillingType(billingType);
 
-        // ESTIMATE BILLING
+        // Validate discount percentage
+        double discountPercentage = invoice.getDiscountPercentage();
+
+        if (!Double.isFinite(discountPercentage) ||
+                discountPercentage < 0 ||
+                discountPercentage > 100) {
+
+            throw new RuntimeException("Invalid discount percentage");
+        }
+
+        // Calculate discount amount in backend
+        double discountAmount =
+                subtotal * discountPercentage / 100;
+
+        // Amount after discount
+        double taxableAmount = subtotal - discountAmount;
+
+        invoice.setDiscountPercentage(discountPercentage);
+        invoice.setDiscountAmount(discountAmount);
+
+        // ESTIMATE BILL
         if ("ESTIMATE".equals(billingType)) {
 
             invoice.setGstPercentage(0);
             invoice.setGstAmount(0);
-            invoice.setTotalAmount(subtotal);
 
+            invoice.setTotalAmount(taxableAmount);
         }
 
-        // GST BILLING
+        // GST BILL
         else {
 
             double gstPercentage = invoice.getGstPercentage();
 
-            if (gstPercentage < 0 || gstPercentage > 100) {
+            if (!Double.isFinite(gstPercentage) ||
+                    gstPercentage < 0 ||
+                    gstPercentage > 100) {
+
                 throw new RuntimeException("Invalid GST percentage");
             }
 
-            double gstAmount = subtotal * gstPercentage / 100;
+            // GST calculated after discount
+            double gstAmount =
+                    taxableAmount * gstPercentage / 100;
+
+            double grandTotal = taxableAmount + gstAmount;
 
             invoice.setGstPercentage(gstPercentage);
             invoice.setGstAmount(gstAmount);
-            invoice.setTotalAmount(subtotal + gstAmount);
+            invoice.setTotalAmount(grandTotal);
         }
     }
 
-    // GET ALL INVOICES
- 
     // GET ALL INVOICES
     @Transactional(readOnly = true)
     public List<Invoice> getAllInvoices() {
@@ -145,13 +203,12 @@ public class InvoiceService {
         return invoiceRepository.findAllWithItems();
     }
 
-
     // GET INVOICE BY ID
     @Transactional(readOnly = true)
-public Invoice getInvoiceById(Integer id) {
+    public Invoice getInvoiceById(Integer id) {
 
-    return invoiceRepository.findByIdWithItems(id).orElse(null);
-}
+        return invoiceRepository.findByIdWithItems(id).orElse(null);
+    }
 
     // DELETE INVOICE
     @Transactional
@@ -193,8 +250,9 @@ public Invoice getInvoiceById(Integer id) {
             throw new RuntimeException("Please enter customer name");
         }
 
-        // Validate products
-        if (newInvoice.getItems() == null || newInvoice.getItems().isEmpty()) {
+        if (newInvoice.getItems() == null ||
+                newInvoice.getItems().isEmpty()) {
+
             throw new RuntimeException("Please add at least one product");
         }
 
@@ -227,16 +285,30 @@ public Invoice getInvoiceById(Integer id) {
         }
 
         // Update customer details
-        existingInvoice.setCustomerName(newInvoice.getCustomerName().trim());
+        existingInvoice.setCustomerName(
+                newInvoice.getCustomerName().trim());
+
         existingInvoice.setCustomerPhone(newInvoice.getCustomerPhone());
         existingInvoice.setCustomerAddress(newInvoice.getCustomerAddress());
+        existingInvoice.setTechnicianName(newInvoice.getTechnicianName());
         existingInvoice.setPaymentMode(newInvoice.getPaymentMode());
+
+        // Update Warranty Details
+        existingInvoice.setWarrantyPeriodMonths(
+                newInvoice.getWarrantyPeriodMonths());
+
+        existingInvoice.setInstallationDate(
+                newInvoice.getInstallationDate());
 
         // Update billing type
         existingInvoice.setBillingType(
                 normalizeBillingType(newInvoice.getBillingType()));
 
         existingInvoice.setGstPercentage(newInvoice.getGstPercentage());
+
+        // IMPORTANT: Update discount percentage
+        existingInvoice.setDiscountPercentage(
+                newInvoice.getDiscountPercentage());
 
         // Remove old items
         existingInvoice.getItems().clear();
@@ -257,7 +329,8 @@ public Invoice getInvoiceById(Integer id) {
             item.setItemId(null);
             item.setInvoice(existingInvoice);
 
-            double itemSubtotal = item.getQuantity() * item.getUnitPrice();
+            double itemSubtotal =
+                    item.getQuantity() * item.getUnitPrice();
 
             item.setSubtotal(itemSubtotal);
 
@@ -266,8 +339,13 @@ public Invoice getInvoiceById(Integer id) {
             existingInvoice.getItems().add(item);
         }
 
-        calculateInvoiceTotals(existingInvoice, total);
+        // Recalculate discount and GST
+     // Recalculate discount and GST
+            calculateInvoiceTotals(existingInvoice, total);
 
-        return invoiceRepository.save(existingInvoice);
+            // Recalculate Warranty Dates
+            calculateWarrantyDates(existingInvoice);
+
+            return invoiceRepository.save(existingInvoice);
     }
 }

@@ -406,6 +406,28 @@ td select {
                 <input type="date" id="date">
             </div>
 
+            <!-- WARRANTY DETAILS -->
+
+        <div class="field">
+            <label>Installation Date</label>
+            <input type="date" id="installationDate">
+        </div>
+
+        <div class="field">
+            <label>Warranty Period (Months)</label>
+            <input type="number"
+                id="warrantyPeriodMonths"
+                min="1"
+                step="1"
+                placeholder="Example: 12, 24, 36">
+        </div>
+
+                    <div class="field">
+            <label>Technician Name</label>
+            <input type="text" id="technicianName"
+                placeholder="Enter technician name">
+        </div>
+
             <div class="field">
                 <label>Payment Mode</label>
                 <select id="paymentMode">
@@ -464,6 +486,25 @@ td select {
             <div class="summary-row">
                 <span>Subtotal</span>
                 <strong>₹ <span id="subtotal">0.00</span></strong>
+            </div>
+
+                    <!-- DISCOUNT FIELDS -->
+
+            <div class="summary-row">
+                <label for="discountPercentage">Discount (%)</label>
+                <input type="number"
+                    id="discountPercentage"
+                    value="0"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    placeholder="0"
+                    oninput="calculateTotal()">
+            </div>
+
+            <div class="summary-row">
+                <span>Discount Amount</span>
+                <strong>- ₹ <span id="discountAmount">0.00</span></strong>
             </div>
 
             <!-- GST FIELDS ONLY -->
@@ -766,21 +807,37 @@ function calculateTotal() {
 
     });
 
+    // Discount Calculation
+    let discountPercentage =
+        Number(document.getElementById("discountPercentage").value) || 0;
+
+    discountPercentage = Math.max(0, Math.min(100, discountPercentage));
+
+    let discountAmount = subtotal * discountPercentage / 100;
+
+    // Amount after Discount
+    let taxableAmount = subtotal - discountAmount;
+
+    // GST Calculation
     let gstRate = billingType === "GST"
         ? Number(document.getElementById("gstRate").value) || 0
         : 0;
 
     gstRate = Math.max(0, Math.min(100, gstRate));
 
-    let gstAmount = subtotal * gstRate / 100;
+    let gstAmount = taxableAmount * gstRate / 100;
 
     let cgst = gstAmount / 2;
     let sgst = gstAmount / 2;
 
-    let grandTotal = subtotal + gstAmount;
+    let grandTotal = taxableAmount + gstAmount;
 
+    // Display Values
     document.getElementById("subtotal").textContent =
         subtotal.toFixed(2);
+
+    document.getElementById("discountAmount").textContent =
+        discountAmount.toFixed(2);
 
     document.getElementById("cgstAmount").textContent =
         cgst.toFixed(2);
@@ -900,6 +957,24 @@ async function saveBill() {
         alert("Please enter a valid GST percentage.");
         return;
     }
+    // DISCOUNT VALIDATION
+
+        let discountPercentage =
+            Number(document.getElementById("discountPercentage").value);
+
+        if (!Number.isFinite(discountPercentage) ||
+            discountPercentage < 0 ||
+            discountPercentage > 100) {
+
+            alert("Please enter a valid discount percentage (0-100).");
+            return;
+        }
+
+        let subtotal = items.reduce(
+            (total, item) => total + item.unitPrice * item.quantity, 0
+        );
+
+        let discountAmount = subtotal * discountPercentage / 100;
 
     let invoice = {
 
@@ -909,11 +984,23 @@ async function saveBill() {
 
         customerAddress: document.getElementById("address").value.trim(),
 
-        paymentMode: document.getElementById("paymentMode").value,
+        technicianName: document.getElementById("technicianName").value.trim(),
+
+       paymentMode: document.getElementById("paymentMode").value,
+
+        // WARRANTY DETAILS
+        installationDate:
+            document.getElementById("installationDate").value || null,
+
+        warrantyPeriodMonths:
+            document.getElementById("warrantyPeriodMonths").value
+                ? Number(document.getElementById("warrantyPeriodMonths").value)
+                : null,
 
         billingType: billingType,
 
-        discountPercentage: 0,
+        discountPercentage: discountPercentage,
+        discountAmount: discountAmount,
 
         gstPercentage: gstRate,
 
@@ -1023,12 +1110,18 @@ function newBill() {
     billingType = "";
 
     document.getElementById("customer").value = "";
+    document.getElementById("technicianName").value = "";
     document.getElementById("phone").value = "";
     document.getElementById("address").value = "";
+    document.getElementById("installationDate").value = "";
+    document.getElementById("warrantyPeriodMonths").value = "";
 
     document.getElementById("paymentMode").value = "Cash";
 
+    
+
     document.getElementById("gstRate").value = 18;
+    document.getElementById("discountPercentage").value = 0;
 
     document.getElementById("productRows").innerHTML = "";
 
