@@ -490,17 +490,18 @@ td select {
 
                     <!-- DISCOUNT FIELDS -->
 
-            <div class="summary-row">
-                <label for="discountPercentage">Discount (%)</label>
-                <input type="number"
-                    id="discountPercentage"
-                    value="0"
-                    min="0"
-                    max="100"
-                    step="0.01"
-                    placeholder="0"
-                    oninput="calculateTotal()">
-            </div>
+            
+        <div class="summary-row">
+            <label for="discountAmountInput">Discount Amount (₹)</label>
+            <input type="number"
+                id="discountAmountInput"
+                value="0"
+                min="0"
+                step="0.01"
+                placeholder="Enter amount"
+                oninput="calculateTotal()">
+        </div>
+
 
             <div class="summary-row">
                 <span>Discount Amount</span>
@@ -808,12 +809,11 @@ function calculateTotal() {
     });
 
     // Discount Calculation
-    let discountPercentage =
-        Number(document.getElementById("discountPercentage").value) || 0;
+   // Direct Discount Amount
+    let discountAmount =
+        Number(document.getElementById("discountAmountInput").value) || 0;
 
-    discountPercentage = Math.max(0, Math.min(100, discountPercentage));
-
-    let discountAmount = subtotal * discountPercentage / 100;
+    discountAmount = Math.max(0, Math.min(subtotal, discountAmount));
 
     // Amount after Discount
     let taxableAmount = subtotal - discountAmount;
@@ -959,22 +959,26 @@ async function saveBill() {
     }
     // DISCOUNT VALIDATION
 
-        let discountPercentage =
-            Number(document.getElementById("discountPercentage").value);
+       // DISCOUNT VALIDATION
 
-        if (!Number.isFinite(discountPercentage) ||
-            discountPercentage < 0 ||
-            discountPercentage > 100) {
+let subtotal = items.reduce(
+    (total, item) => total + item.unitPrice * item.quantity, 0
+);
 
-            alert("Please enter a valid discount percentage (0-100).");
-            return;
-        }
+let discountAmount =
+    Number(document.getElementById("discountAmountInput").value) || 0;
 
-        let subtotal = items.reduce(
-            (total, item) => total + item.unitPrice * item.quantity, 0
-        );
+if (!Number.isFinite(discountAmount) ||
+    discountAmount < 0 ||
+    discountAmount > subtotal) {
 
-        let discountAmount = subtotal * discountPercentage / 100;
+    alert("Please enter a valid discount amount.");
+    return;
+}
+
+let discountPercentage = subtotal > 0
+    ? (discountAmount / subtotal) * 100
+    : 0;
 
     let invoice = {
 
@@ -1121,7 +1125,7 @@ function newBill() {
     
 
     document.getElementById("gstRate").value = 18;
-    document.getElementById("discountPercentage").value = 0;
+    document.getElementById("discountAmountInput").value = 0;
 
     document.getElementById("productRows").innerHTML = "";
 

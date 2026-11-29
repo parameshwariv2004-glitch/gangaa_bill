@@ -134,67 +134,59 @@ private void calculateWarrantyDates(Invoice invoice) {
     }
 
     // CALCULATE DISCOUNT, GST AND GRAND TOTAL
-    private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
+    
+private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
 
-        invoice.setSubtotal(subtotal);
+    invoice.setSubtotal(subtotal);
 
-        String billingType =
-                normalizeBillingType(invoice.getBillingType());
+    String billingType =
+            normalizeBillingType(invoice.getBillingType());
 
-        invoice.setBillingType(billingType);
+    invoice.setBillingType(billingType);
 
-        // Validate discount percentage
-        double discountPercentage = invoice.getDiscountPercentage();
+    // DIRECT DISCOUNT AMOUNT
+    double discountAmount = invoice.getDiscountAmount();
 
-        if (!Double.isFinite(discountPercentage) ||
-                discountPercentage < 0 ||
-                discountPercentage > 100) {
+    if (!Double.isFinite(discountAmount) ||
+            discountAmount < 0 ||
+            discountAmount > subtotal) {
 
-            throw new RuntimeException("Invalid discount percentage");
-        }
-
-        // Calculate discount amount in backend
-        double discountAmount =
-                subtotal * discountPercentage / 100;
-
-        // Amount after discount
-        double taxableAmount = subtotal - discountAmount;
-
-        invoice.setDiscountPercentage(discountPercentage);
-        invoice.setDiscountAmount(discountAmount);
-
-        // ESTIMATE BILL
-        if ("ESTIMATE".equals(billingType)) {
-
-            invoice.setGstPercentage(0);
-            invoice.setGstAmount(0);
-
-            invoice.setTotalAmount(taxableAmount);
-        }
-
-        // GST BILL
-        else {
-
-            double gstPercentage = invoice.getGstPercentage();
-
-            if (!Double.isFinite(gstPercentage) ||
-                    gstPercentage < 0 ||
-                    gstPercentage > 100) {
-
-                throw new RuntimeException("Invalid GST percentage");
-            }
-
-            // GST calculated after discount
-            double gstAmount =
-                    taxableAmount * gstPercentage / 100;
-
-            double grandTotal = taxableAmount + gstAmount;
-
-            invoice.setGstPercentage(gstPercentage);
-            invoice.setGstAmount(gstAmount);
-            invoice.setTotalAmount(grandTotal);
-        }
+        throw new RuntimeException("Invalid discount amount");
     }
+
+    double taxableAmount = subtotal - discountAmount;
+
+    invoice.setDiscountAmount(discountAmount);
+    invoice.setDiscountPercentage(0);
+
+    // ESTIMATE BILL
+    if ("ESTIMATE".equals(billingType)) {
+
+        invoice.setGstPercentage(0);
+        invoice.setGstAmount(0);
+        invoice.setTotalAmount(taxableAmount);
+    }
+
+    // GST BILL
+    else {
+
+        double gstPercentage = invoice.getGstPercentage();
+
+        if (!Double.isFinite(gstPercentage) ||
+                gstPercentage < 0 ||
+                gstPercentage > 100) {
+
+            throw new RuntimeException("Invalid GST percentage");
+        }
+
+        double gstAmount =
+                taxableAmount * gstPercentage / 100;
+
+        invoice.setGstPercentage(gstPercentage);
+        invoice.setGstAmount(gstAmount);
+        invoice.setTotalAmount(taxableAmount + gstAmount);
+    }
+}
 
     // GET ALL INVOICES
     @Transactional(readOnly = true)
@@ -306,9 +298,9 @@ private void calculateWarrantyDates(Invoice invoice) {
 
         existingInvoice.setGstPercentage(newInvoice.getGstPercentage());
 
-        // IMPORTANT: Update discount percentage
-        existingInvoice.setDiscountPercentage(
-                newInvoice.getDiscountPercentage());
+      // UPDATE DISCOUNT AMOUNT
+existingInvoice.setDiscountAmount(
+        newInvoice.getDiscountAmount());
 
         // Remove old items
         existingInvoice.getItems().clear();

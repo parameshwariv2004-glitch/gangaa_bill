@@ -425,14 +425,11 @@ addTotalRow(
 );
 
 // DISCOUNT
-if (invoice.getDiscountPercentage() > 0) {
+if (invoice.getDiscountAmount() > 0) {
 
     addTotalRow(
             totals,
-            String.format(
-                    "Discount (%.2f%%)",
-                    invoice.getDiscountPercentage()
-            ),
+            "Discount",
             -invoice.getDiscountAmount(),
             normalFont
     );
