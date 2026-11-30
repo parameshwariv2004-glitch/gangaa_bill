@@ -163,7 +163,7 @@
         photoCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
 
         try (InputStream imageStream =
-                getClass().getResourceAsStream("/images/owner.jpg")) {
+              getClass().getResourceAsStream("/images/owner.png")) {
 
         if (imageStream != null) {
 
@@ -171,9 +171,9 @@
 
                 Image ownerImage = Image.getInstance(imageBytes);
 
-                ownerImage.scaleToFit(75, 75);
-
-                photoCell.addElement(ownerImage);
+               ownerImage.scaleToFit(75, 75);
+ownerImage.setAlignment(Image.ALIGN_LEFT);
+photoCell.addElement(ownerImage);
 
         } else {
                 System.out.println("Owner image not found!");
