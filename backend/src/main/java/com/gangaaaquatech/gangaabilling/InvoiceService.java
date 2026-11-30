@@ -73,14 +73,43 @@ public class InvoiceService {
 
             total += itemSubtotal;
         }
-
-        calculateInvoiceTotals(invoice, total);
+calculateInvoiceTotals(invoice, total);
 
 // Calculate Warranty Dates
 calculateWarrantyDates(invoice);
 
+// Assign next sequential bill number
+Integer lastBillNumber = invoiceRepository.findMaxBillNumber();
+
+invoice.setBillNumber(lastBillNumber + 1);
+
 return invoiceRepository.save(invoice);
     }
+
+    // ASSIGN NUMBERS TO EXISTING INVOICES
+    @Transactional
+    public void assignBillNumbersToExistingInvoices() {
+
+        List<Invoice> invoices =
+                invoiceRepository.findAllByOrderByInvoiceIdAsc();
+
+        int nextNumber = 1;
+
+        for (Invoice invoice : invoices) {
+
+            if (invoice.getBillNumber() == null) {
+                invoice.setBillNumber(nextNumber);
+            }
+
+            nextNumber = Math.max(
+                    nextNumber,
+                    invoice.getBillNumber() + 1
+            );
+        }
+
+        invoiceRepository.saveAll(invoices);
+    }
+
 
     // CALCULATE WARRANTY AND NEXT SERVICE DATE
 private void calculateWarrantyDates(Invoice invoice) {
@@ -98,6 +127,8 @@ private void calculateWarrantyDates(Invoice invoice) {
         invoice.setNextServiceDate(null);
         return;
     }
+
+    
 
     // Calculate Warranty Expiry Date
     if (warrantyMonths != null) {

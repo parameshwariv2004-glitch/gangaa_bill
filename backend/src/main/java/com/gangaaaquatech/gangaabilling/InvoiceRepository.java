@@ -17,4 +17,11 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
 
     @Query("SELECT i FROM Invoice i LEFT JOIN FETCH i.items WHERE i.invoiceId = :id")
     Optional<Invoice> findByIdWithItems(@Param("id") Integer id);
+
+    // Get the highest bill number
+    @Query("SELECT COALESCE(MAX(i.billNumber), 0) FROM Invoice i")
+    Integer findMaxBillNumber();
+
+    // Get all invoices in old-to-new order
+    List<Invoice> findAllByOrderByInvoiceIdAsc();
 }

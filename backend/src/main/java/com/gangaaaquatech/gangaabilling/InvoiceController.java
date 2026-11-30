@@ -21,6 +21,15 @@ public class InvoiceController {
     @Autowired
     private InvoiceService invoiceService;
 
+    // Assign sequential bill numbers to existing invoices
+@PostMapping("/assign-bill-numbers")
+public String assignBillNumbers() {
+
+    invoiceService.assignBillNumbersToExistingInvoices();
+
+    return "Bill numbers assigned successfully";
+}
+
     // Create Invoice
     @PostMapping
     public Invoice createInvoice(@RequestBody Invoice invoice) {

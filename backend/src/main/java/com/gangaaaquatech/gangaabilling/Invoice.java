@@ -4,9 +4,9 @@ package com.gangaaaquatech.gangaabilling;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
 
 @Entity
 public class Invoice {
@@ -14,6 +14,10 @@ public class Invoice {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer invoiceId;
+
+    // Customer-facing sequential bill number
+    @Column(unique = true)
+    private Integer billNumber;
 
     private Integer customerId;
     private String customerName;
@@ -33,7 +37,6 @@ public class Invoice {
     @Column
     private double subtotal;
 
-    // Existing discount fields kept for compatibility
     private double discountAmount = 0;
     private double discountPercentage = 0;
 
@@ -42,13 +45,10 @@ public class Invoice {
     private double gstAmount;
 
     // Warranty Details
-        private Integer warrantyPeriodMonths;
-
-        private LocalDate installationDate;
-
-        private LocalDate warrantyExpiryDate;
-
-        private LocalDate nextServiceDate;
+    private Integer warrantyPeriodMonths;
+    private LocalDate installationDate;
+    private LocalDate warrantyExpiryDate;
+    private LocalDate nextServiceDate;
 
     @OneToMany(
         mappedBy = "invoice",
@@ -63,6 +63,14 @@ public class Invoice {
 
     public void setInvoiceId(Integer invoiceId) {
         this.invoiceId = invoiceId;
+    }
+
+    public Integer getBillNumber() {
+        return billNumber;
+    }
+
+    public void setBillNumber(Integer billNumber) {
+        this.billNumber = billNumber;
     }
 
     public Integer getCustomerId() {
@@ -176,7 +184,8 @@ public class Invoice {
     public void setItems(List<InvoiceItem> items) {
         this.items = items;
     }
-        public String getTechnicianName() {
+
+    public String getTechnicianName() {
         return technicianName;
     }
 
@@ -184,38 +193,35 @@ public class Invoice {
         this.technicianName = technicianName;
     }
 
+    public Integer getWarrantyPeriodMonths() {
+        return warrantyPeriodMonths;
+    }
 
-    // Warranty Getters and Setters
+    public void setWarrantyPeriodMonths(Integer warrantyPeriodMonths) {
+        this.warrantyPeriodMonths = warrantyPeriodMonths;
+    }
 
-public Integer getWarrantyPeriodMonths() {
-    return warrantyPeriodMonths;
-}
+    public LocalDate getInstallationDate() {
+        return installationDate;
+    }
 
-public void setWarrantyPeriodMonths(Integer warrantyPeriodMonths) {
-    this.warrantyPeriodMonths = warrantyPeriodMonths;
-}
+    public void setInstallationDate(LocalDate installationDate) {
+        this.installationDate = installationDate;
+    }
 
-public LocalDate getInstallationDate() {
-    return installationDate;
-}
+    public LocalDate getWarrantyExpiryDate() {
+        return warrantyExpiryDate;
+    }
 
-public void setInstallationDate(LocalDate installationDate) {
-    this.installationDate = installationDate;
-}
+    public void setWarrantyExpiryDate(LocalDate warrantyExpiryDate) {
+        this.warrantyExpiryDate = warrantyExpiryDate;
+    }
 
-public LocalDate getWarrantyExpiryDate() {
-    return warrantyExpiryDate;
-}
+    public LocalDate getNextServiceDate() {
+        return nextServiceDate;
+    }
 
-public void setWarrantyExpiryDate(LocalDate warrantyExpiryDate) {
-    this.warrantyExpiryDate = warrantyExpiryDate;
-}
-
-public LocalDate getNextServiceDate() {
-    return nextServiceDate;
-}
-
-public void setNextServiceDate(LocalDate nextServiceDate) {
-    this.nextServiceDate = nextServiceDate;
-}
+    public void setNextServiceDate(LocalDate nextServiceDate) {
+        this.nextServiceDate = nextServiceDate;
+    }
 }
