@@ -142,52 +142,66 @@
 
                 // COMPANY NAME + OWNER PHOTO
 
-        PdfPTable headerTable = new PdfPTable(2);
+       
+// COMPANY NAME + OWNER PHOTO
 
-        headerTable.setWidthPercentage(100);
-        headerTable.setWidths(new float[]{80, 20});
+PdfPTable headerTable = new PdfPTable(2);
 
-        PdfPCell companyCell = new PdfPCell();
+headerTable.setWidthPercentage(100);
+headerTable.setWidths(new float[]{30, 70});
 
-        companyCell.addElement(
-                new Paragraph("SRI GANGAA AQUA TECH", titleFont)
-        );
+// PHOTO CELL - LEFT SIDE
+PdfPCell photoCell = new PdfPCell();
 
-        companyCell.setBorder(Rectangle.NO_BORDER);
-        companyCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+photoCell.setBorder(Rectangle.NO_BORDER);
+photoCell.setPadding(0);
+photoCell.setHorizontalAlignment(Element.ALIGN_LEFT);
+photoCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
 
-        // OWNER PHOTO
-        PdfPCell photoCell = new PdfPCell();
-        photoCell.setBorder(Rectangle.NO_BORDER);
-        photoCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
-        photoCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+try (InputStream imageStream =
+        getClass().getResourceAsStream("/images/owner.png")) {
 
-        try (InputStream imageStream =
-              getClass().getResourceAsStream("/images/owner.png")) {
+    if (imageStream != null) {
 
-        if (imageStream != null) {
+        byte[] imageBytes = imageStream.readAllBytes();
 
-                byte[] imageBytes = imageStream.readAllBytes();
+        Image ownerImage = Image.getInstance(imageBytes);
 
-                Image ownerImage = Image.getInstance(imageBytes);
+        ownerImage.scaleToFit(75, 75);
 
-               ownerImage.scaleToFit(75, 75);
-ownerImage.setAlignment(Image.ALIGN_RIGHT);
-photoCell.addElement(ownerImage);
+        Paragraph photoParagraph = new Paragraph();
+        photoParagraph.setAlignment(Element.ALIGN_LEFT);
+        photoParagraph.add(new Chunk(ownerImage, 0, 0, true));
 
-        } else {
-                System.out.println("Owner image not found!");
-        }
+        photoCell.addElement(photoParagraph);
 
-        } catch (Exception e) {
-        e.printStackTrace();
-        }
+    } else {
+        System.out.println("Owner image not found!");
+    }
 
-        headerTable.addCell(companyCell);
-        headerTable.addCell(photoCell);
+} catch (Exception e) {
+    e.printStackTrace();
+}
 
-        document.add(headerTable);
-        document.add(new Paragraph(" "));
+// COMPANY NAME - RIGHT SIDE
+
+PdfPCell companyCell = new PdfPCell();
+
+companyCell.addElement(
+        new Paragraph("SRI GANGAA AQUA TECH", titleFont)
+);
+
+companyCell.setBorder(Rectangle.NO_BORDER);
+companyCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+
+// PHOTO FIRST, COMPANY NAME SECOND
+
+headerTable.addCell(photoCell);
+headerTable.addCell(companyCell);
+
+document.add(headerTable);
+document.add(new Paragraph(" "));
+
                 // DATE
                 String billDate = invoice.getBillDate() == null
                         ? ""
@@ -217,6 +231,17 @@ photoCell.addElement(ownerImage);
                                 boldFont
                         )
                 );
+
+                if (invoice.getCustomerId() != null &&
+        !invoice.getCustomerId().trim().isEmpty()) {
+
+    customerCell.addElement(
+            new Paragraph(
+                    "Customer ID: " + invoice.getCustomerId(),
+                    normalFont
+            )
+    );
+}
 
                 customerCell.addElement(
                         new Paragraph(

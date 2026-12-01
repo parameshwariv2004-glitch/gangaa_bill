@@ -19,7 +19,7 @@ public class Invoice {
     @Column(unique = true)
     private Integer billNumber;
 
-    private Integer customerId;
+    private String customerId;
     private String customerName;
 
     private String customerPhone;
@@ -73,13 +73,13 @@ public class Invoice {
         this.billNumber = billNumber;
     }
 
-    public Integer getCustomerId() {
-        return customerId;
-    }
+    public String getCustomerId() {
+    return customerId;
+}
 
-    public void setCustomerId(Integer customerId) {
-        this.customerId = customerId;
-    }
+  public void setCustomerId(String customerId) {
+    this.customerId = customerId;
+}
 
     public String getCustomerName() {
         return customerName;

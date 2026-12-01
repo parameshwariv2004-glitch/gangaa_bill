@@ -310,6 +310,7 @@ private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
         // Update customer details
         existingInvoice.setCustomerName(
                 newInvoice.getCustomerName().trim());
+                existingInvoice.setCustomerPhone(newInvoice.getCustomerPhone());
 
         existingInvoice.setCustomerPhone(newInvoice.getCustomerPhone());
         existingInvoice.setCustomerAddress(newInvoice.getCustomerAddress());
