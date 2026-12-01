@@ -394,6 +394,11 @@ td select {
                 <input type="text" id="customer"
                     placeholder="Enter customer name">
             </div>
+            <div class="field">
+    <label>Customer ID</label>
+    <input type="text" id="customerId"
+        placeholder="Example: GAT-001">
+</div>
 
             <div class="field">
                 <label>Phone Number</label>
@@ -981,6 +986,8 @@ let discountPercentage = subtotal > 0
     : 0;
 
     let invoice = {
+        
+            customerId: document.getElementById("customerId").value.trim(),
 
         customerName: customer,
 
@@ -1114,6 +1121,7 @@ function newBill() {
     billingType = "";
 
     document.getElementById("customer").value = "";
+    document.getElementById("customerId").value = "";
     document.getElementById("technicianName").value = "";
     document.getElementById("phone").value = "";
     document.getElementById("address").value = "";
