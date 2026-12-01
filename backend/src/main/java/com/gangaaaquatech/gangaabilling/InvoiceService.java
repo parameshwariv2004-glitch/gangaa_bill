@@ -371,4 +371,20 @@ existingInvoice.setDiscountAmount(
 
             return invoiceRepository.save(existingInvoice);
     }
+    // GET REPORT TOTALS
+@Transactional(readOnly = true)
+public java.util.Map<String, Object> getReportTotals() {
+
+    java.util.Map<String, Object> report = new java.util.HashMap<>();
+
+    report.put("totalBills", invoiceRepository.getTotalBills());
+    report.put("totalSales", invoiceRepository.getTotalSales());
+    report.put("totalGST", invoiceRepository.getTotalGST());
+    report.put("totalDiscount", invoiceRepository.getTotalDiscount());
+    report.put("totalProfit",
+            invoiceRepository.getTotalGrossProfit()
+            - invoiceRepository.getTotalDiscount());
+
+    return report;
+}
 }

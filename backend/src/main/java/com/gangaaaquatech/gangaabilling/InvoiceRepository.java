@@ -24,4 +24,29 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
 
     // Get all invoices in old-to-new order
     List<Invoice> findAllByOrderByInvoiceIdAsc();
+
+    // Total number of bills
+@Query("SELECT COUNT(i) FROM Invoice i")
+Long getTotalBills();
+
+// Total sales
+@Query("SELECT COALESCE(SUM(i.totalAmount), 0) FROM Invoice i")
+Double getTotalSales();
+
+// Total GST
+@Query("SELECT COALESCE(SUM(i.gstAmount), 0) FROM Invoice i")
+Double getTotalGST();
+
+// Total discount
+@Query("SELECT COALESCE(SUM(i.discountAmount), 0) FROM Invoice i")
+Double getTotalDiscount();
+
+// Total gross profit
+@Query("SELECT COALESCE(SUM((item.unitPrice - p.purchasePrice) * item.quantity), 0) " +
+       "FROM InvoiceItem item, Product p " +
+       "WHERE p.productId = item.productId")
+Double getTotalGrossProfit();
+
+  
+
 }

@@ -229,6 +229,49 @@ button {
     color: #84939b;
 }
 
+
+/* PAGINATION */
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #edf1f3;
+}
+
+.pagination-info {
+    color: #84939b;
+    font-size: 17px;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pagination-controls button {
+    background: #087e9b;
+    color: white;
+    padding: 10px 18px;
+}
+
+.pagination-controls button:disabled {
+    background: #d5e0e4;
+    color: #82939a;
+    cursor: not-allowed;
+}
+
+.page-number {
+    color: #103b50;
+    font-weight: bold;
+}
+
+
 /* BILL DETAILS */
 
 .modal {
@@ -430,15 +473,15 @@ button {
                 <input type="text"
                     id="search"
                     placeholder="Search invoice or customer..."
-                    oninput="displayBills()">
+                    oninput="currentPage = 1; displayBills()">
 
                 <input type="date"
                     id="fromDate"
-                    onchange="displayBills()">
+                    onchange="currentPage = 1; displayBills()">
 
                 <input type="date"
                     id="toDate"
-                    onchange="displayBills()">
+                    onchange="currentPage = 1; displayBills()">
 
             </div>
 
@@ -463,6 +506,36 @@ button {
                 </table>
 
             </div>
+
+
+<div class="pagination">
+
+    <div class="pagination-info" id="paginationInfo">
+        Showing 0–0 of 0 bills
+    </div>
+
+    <div class="pagination-controls">
+
+        <button id="prevBtn"
+            onclick="changePage(-1)"
+            disabled>
+            Previous
+        </button>
+
+        <span class="page-number" id="pageNumber">
+            1 / 1
+        </span>
+
+        <button id="nextBtn"
+            onclick="changePage(1)"
+            disabled>
+            Next
+        </button>
+
+    </div>
+
+</div>
+
 
         </section>
 
@@ -502,6 +575,10 @@ const API_URL = "https://gangaa-bill.onrender.com/invoices";
 let bills = [];
 let selectedBill = null;
 
+
+let currentPage = 1;
+const billsPerPage = 20;
+
 // Format Currency
 function formatMoney(amount) {
     return Number(amount || 0).toLocaleString("en-IN", {
@@ -538,6 +615,7 @@ async function loadBills() {
         }
 
         bills = await response.json();
+        currentPage = 1;
 
         displayBills();
 
@@ -573,50 +651,81 @@ function updateStatistics() {
         "₹" + formatMoney(gst);
 }
 
-// Display Bills
+
 function displayBills() {
+    currentPage = Math.max(1, currentPage);
+
     const search = document.getElementById("search").value.toLowerCase();
     const fromDate = document.getElementById("fromDate").value;
     const toDate = document.getElementById("toDate").value;
 
     const table = document.getElementById("billTable");
     table.innerHTML = "";
+    const sortedBills = [...bills].sort(
+    (a, b) => b.invoiceId - a.invoiceId
+);
 
-    const filtered = bills.filter(bill => {
-        const invoiceNo = "GAT-" + String(bill.invoiceId).padStart(4, "0");
+     const filtered = sortedBills.filter(bill => {
 
-        const matchesSearch =
-            invoiceNo.toLowerCase().includes(search) ||
-            String(bill.customerName || "").toLowerCase().includes(search);
+    const invoiceNo = "GAT-" + String(bill.invoiceId).padStart(4, "0");
 
-        const billDate = String(bill.billDate || "").substring(0, 10);
+    const matchesSearch =
+        invoiceNo.toLowerCase().includes(search) ||
+        String(bill.customerName || "").toLowerCase().includes(search);
 
-        const matchesFrom = !fromDate || billDate >= fromDate;
-        const matchesTo = !toDate || billDate <= toDate;
+    const billDate = String(bill.billDate || "").substring(0, 10);
 
-        return matchesSearch && matchesFrom && matchesTo;
-    });
+    const matchesFrom = !fromDate || billDate >= fromDate;
+    const matchesTo = !toDate || billDate <= toDate;
 
-    if (filtered.length === 0) {
+    return matchesSearch && matchesFrom && matchesTo;
+});
+
+        
+
+    // Total pages
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filtered.length / billsPerPage)
+    );
+
+    // Current page validation
+    if (currentPage > totalPages) {
+        currentPage = totalPages;
+    }
+
+    // Select only 20 bills
+    const startIndex = (currentPage - 1) * billsPerPage;
+    const endIndex = Math.min(
+        startIndex + billsPerPage,
+        filtered.length
+    );
+
+    const currentBills = filtered.slice(startIndex, endIndex);
+
+    if (currentBills.length === 0) {
+
         table.innerHTML = `
             <tr>
                 <td colspan="7" class="empty">No bills found</td>
             </tr>
         `;
+
     }
 
-    filtered.forEach(bill => {
+    currentBills.forEach(bill => {
+
         const row = document.createElement("tr");
 
         const invoiceNo = "GAT-" + String(bill.invoiceId).padStart(4, "0");
 
         const values = [
-    invoiceNo,
-    formatDate(bill.billDate),
-    bill.customerName || "-",
-    bill.paymentMode || "-",
-    "₹" + formatMoney(bill.totalAmount)
-];
+            invoiceNo,
+            formatDate(bill.billDate),
+            bill.customerName || "-",
+            bill.paymentMode || "-",
+            "₹" + formatMoney(bill.totalAmount)
+        ];
 
         values.forEach(value => {
             const td = document.createElement("td");
@@ -656,18 +765,45 @@ function displayBills() {
         whatsappBtn.onclick = () => shareInvoiceWhatsApp(bill.invoiceId);
 
         actionCell.append(
-    viewBtn,
-    printBtn,
-    whatsappBtn,
-    deleteBtn
-);
-        row.appendChild(actionCell);
+            viewBtn,
+            printBtn,
+            whatsappBtn,
+            deleteBtn
+        );
 
+        row.appendChild(actionCell);
         table.appendChild(row);
+
     });
+
+    // Update pagination information
+    document.getElementById("paginationInfo").textContent =
+        filtered.length === 0
+            ? "Showing 0–0 of 0 bills"
+            : `Showing ${startIndex + 1}–${endIndex} of ${filtered.length} bills`;
+
+    document.getElementById("pageNumber").textContent =
+        `${currentPage} / ${totalPages}`;
+
+    document.getElementById("prevBtn").disabled =
+        currentPage === 1;
+
+    document.getElementById("nextBtn").disabled =
+        currentPage === totalPages;
 
     updateStatistics();
 }
+
+// CHANGE BILL HISTORY PAGE
+
+function changePage(direction) {
+
+    currentPage = currentPage + direction;
+
+    displayBills();
+
+}
+
 
 // View Invoice Details
 async function viewBill(invoiceId) {

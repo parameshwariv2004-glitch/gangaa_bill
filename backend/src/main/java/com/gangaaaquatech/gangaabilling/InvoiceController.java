@@ -21,6 +21,14 @@ public class InvoiceController {
     @Autowired
     private InvoiceService invoiceService;
 
+    // Get Report Totals
+    @GetMapping("/reports/totals")
+    public java.util.Map<String, Object> getReportTotals() {
+
+        return invoiceService.getReportTotals();
+    }
+
+
     // Assign sequential bill numbers to existing invoices
 @PostMapping("/assign-bill-numbers")
 public String assignBillNumbers() {
