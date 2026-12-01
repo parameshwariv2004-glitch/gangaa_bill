@@ -172,7 +172,7 @@
                 Image ownerImage = Image.getInstance(imageBytes);
 
                ownerImage.scaleToFit(75, 75);
-ownerImage.setAlignment(Image.ALIGN_LEFT);
+ownerImage.setAlignment(Image.ALIGN_RIGHT);
 photoCell.addElement(ownerImage);
 
         } else {
