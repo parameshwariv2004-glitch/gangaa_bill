@@ -1,0 +1,540 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gangaa Aqua Tech - Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Times New Roman', serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #effafa;
+    padding: 30px;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 1300px;
+    min-height: 720px;
+    display: flex;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.10);
+}
+
+/* LEFT PANEL */
+
+.left-panel {
+    width: 50%;
+    background: linear-gradient(145deg, #00465c, #009eae);
+    color: white;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    padding: 45px 15px 10px;
+}
+
+.brand h1 {
+    font-size: 34px;
+    letter-spacing: 1px;
+}
+
+.brand p {
+    font-size: 18px;
+    margin-top: 8px;
+}
+
+/* PRODUCT IMAGE */
+
+.product-image {
+    width: 100%;
+    height: 460px;
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* LEFT CONTENT */
+
+.left-content {
+    padding: 20px 30px;
+    margin-top: auto;
+}
+
+.left-content h2 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.left-content p {
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.left-content small {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+/* RIGHT PANEL */
+
+.right-panel {
+    width: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 55px;
+}
+
+.login-form {
+    width: 100%;
+    max-width: 470px;
+}
+
+.login-form h2 {
+    font-size: 38px;
+    color: #073d50;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 16px;
+    margin-bottom: 35px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    font-size: 17px;
+    color: #073d50;
+    margin-bottom: 9px;
+}
+
+.form-group input {
+    width: 100%;
+    height: 52px;
+    padding: 12px 15px;
+    border: 1px solid #d0d9dc;
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+    background: #fbfefe;
+}
+
+.form-group input:focus {
+    border-color: #008b9e;
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 65px;
+}
+
+.show-password {
+    position: absolute;
+    right: 15px;
+    top: 17px;
+    color: #008b9e;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.forgot {
+    text-align: right;
+    margin-top: -7px;
+    margin-bottom: 30px;
+}
+
+.forgot a {
+    color: #00899b;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.login-btn {
+    width: 100%;
+    height: 53px;
+    border: none;
+    border-radius: 9px;
+    background: #07899d;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: #00677c;
+}
+
+.login-btn:disabled {
+    background: #7caeb5;
+    cursor: not-allowed;
+}
+
+/* MESSAGE */
+
+.message {
+    display: none;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.error {
+    display: block;
+    color: #b42318;
+    background: #feeceb;
+}
+
+.success {
+    display: block;
+    color: #067647;
+    background: #e9f8ef;
+}
+
+/* FOOTER */
+
+.footer-text {
+    text-align: center;
+    margin-top: 35px;
+    color: #777;
+    font-size: 15px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width: 850px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .login-container {
+        flex-direction: column;
+    }
+
+    .left-panel,
+    .right-panel {
+        width: 100%;
+    }
+
+    .product-image {
+        height: 300px;
+    }
+
+    .right-panel {
+        padding: 40px 25px;
+    }
+
+    .brand h1 {
+        font-size: 27px;
+    }
+
+    .login-form h2 {
+        font-size: 32px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <!-- LEFT PANEL -->
+
+    <div class="left-panel">
+
+        <div class="brand">
+            <h1>SRI GANGAA AQUA TECH</h1>
+            <p>Pure Water. Healthy Life.</p>
+        </div>
+
+        <div class="product-image">
+
+            <img src="images/image2 (2).png"
+                 alt="Gangaa Aqua Tech Water Purifier">
+
+        </div>
+
+        <div class="left-content">
+
+            <h2>Welcome Back!</h2>
+
+            <p>
+                Experience pure and safe drinking water with our
+                advanced water purification solutions.
+            </p>
+
+            <small>
+                © 2026 Gangaa Aqua Tech. All Rights Reserved.
+            </small>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+
+    <div class="right-panel">
+
+        <form class="login-form" id="loginForm">
+
+            <h2>Welcome Back!</h2>
+
+            <p class="subtitle">
+                Login to access your billing system
+            </p>
+
+            <!-- MESSAGE -->
+
+            <div id="message" class="message"></div>
+
+            <!-- EMAIL -->
+
+            <div class="form-group">
+
+                <label for="email">Email Address</label>
+
+                <input type="email"
+                       id="email"
+                       placeholder="Enter your email address"
+                       autocomplete="username"
+                       required>
+
+            </div>
+
+            <!-- PASSWORD -->
+
+            <div class="form-group">
+
+                <label for="password">Password</label>
+
+                <div class="password-box">
+
+                    <input type="password"
+                           id="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           required>
+
+                    <span class="show-password"
+                          id="showPassword"
+                          onclick="togglePassword()">
+                        Show
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- FORGOT PASSWORD -->
+
+            <div class="forgot">
+
+                <a href="forgot-password.html">
+                    Forgot Password?
+                </a>
+
+            </div>
+
+            <!-- LOGIN BUTTON -->
+
+            <button type="submit"
+                    class="login-btn"
+                    id="loginButton">
+
+                Login to Account →
+
+            </button>
+
+            <div class="footer-text">
+                Secure Billing Management System
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+/* BACKEND API URL */
+
+const API_URL = "http://localhost:4000";
+
+/* SHOW / HIDE PASSWORD */
+
+function togglePassword() {
+
+    const password = document.getElementById("password");
+
+    const show = document.getElementById("showPassword");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+
+        show.textContent = "Hide";
+
+    } else {
+
+        password.type = "password";
+
+        show.textContent = "Show";
+
+    }
+
+}
+
+/* DISPLAY MESSAGE */
+
+function showMessage(message, type) {
+
+    const messageBox = document.getElementById("message");
+
+    messageBox.textContent = message;
+
+    messageBox.className = "message " + type;
+
+}
+
+/* LOGIN API CONNECTION */
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+
+    const password = document.getElementById("password").value;
+
+    const loginButton = document.getElementById("loginButton");
+
+    loginButton.disabled = true;
+
+    loginButton.textContent = "Logging in...";
+
+    try {
+
+        const response = await fetch(API_URL + "/api/auth/login", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(data.message || "Invalid email or password");
+
+        }
+
+        if (!data.token || !data.role) {
+
+            throw new Error("Invalid login response from server");
+
+        }
+
+        /* SAVE LOGIN DETAILS */
+
+        localStorage.setItem("token", data.token);
+
+        localStorage.setItem("name", data.name);
+
+        localStorage.setItem("email", data.email);
+
+        localStorage.setItem("role", data.role);
+
+        showMessage("Login successful!", "success");
+
+        /* ROLE BASED REDIRECTION */
+
+        setTimeout(function() {
+
+            if (data.role === "ADMIN") {
+
+                window.location.href = "index.html";
+
+            } else if (data.role === "WORKER") {
+
+                window.location.href = "billing.html";
+
+            } else {
+
+                localStorage.clear();
+
+                showMessage("Invalid user role", "error");
+
+                loginButton.disabled = false;
+
+                loginButton.textContent = "Login to Account →";
+
+            }
+
+        }, 700);
+
+    }
+
+    catch (error) {
+
+        showMessage(error.message || "Unable to connect to server", "error");
+
+        loginButton.disabled = false;
+
+        loginButton.textContent = "Login to Account →";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
+```

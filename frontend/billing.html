@@ -344,14 +344,21 @@ td select {
 
 <body>
 
+
 <div class="sidebar no-print">
     <div class="logo">GANGAA<br>AQUA TECH</div>
 
-    <a href="index.html">Dashboard</a>
-    <a href="product.html">Products</a>
-    <a href="billing.html" class="active">Create Bill</a>
-    <a href="history.html">Bill History</a>
-    <a href="report.html">Reports</a>
+    <nav id="adminMenu">
+        <a href="index.html">Dashboard</a>
+        <a href="product.html">Products</a>
+        <a href="billing.html" class="active">Create Bill</a>
+        <a href="history.html">Bill History</a>
+        <a href="report.html">Reports</a>
+    </nav>
+
+    <nav id="workerMenu" style="display:none;">
+        <a href="billing.html" class="active">Create Bill</a>
+    </nav>
 </div>
 
 <div class="main">
@@ -1160,8 +1167,30 @@ function newBill() {
 
     calculateTotal();
 }
+/* ROLE BASED SIDEBAR */
+
+const userRole = localStorage.getItem("role");
+const token = localStorage.getItem("token");
+
+if (!token || !userRole) {
+    window.location.href = "login.html";
+}
+
+if (userRole === "WORKER") {
+    document.getElementById("adminMenu").style.display = "none";
+    document.getElementById("workerMenu").style.display = "block";
+} 
+else if (userRole === "ADMIN") {
+    document.getElementById("adminMenu").style.display = "block";
+    document.getElementById("workerMenu").style.display = "none";
+}
+else {
+    localStorage.clear();
+    window.location.href = "login.html";
+}
 
 /* INITIALIZE */
+
 
 setInitialValues();
 calculateTotal();

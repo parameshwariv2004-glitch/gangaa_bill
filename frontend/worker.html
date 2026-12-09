@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Worker - Gangaa Aqua Tech</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Times New Roman", serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e6f5f8, #d5edf2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 450px;
+    background: white;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(16,59,80,0.15);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.header h2 {
+    color: #103b50;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #66818c;
+    font-size: 15px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    color: #103b50;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbdde2;
+    border-radius: 8px;
+    outline: none;
+    font-size: 15px;
+}
+
+input:focus {
+    border-color: #087e9b;
+    box-shadow: 0 0 5px rgba(8,126,155,0.2);
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #087e9b;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+button:hover {
+    background: #103b50;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#message {
+    text-align: center;
+    margin-top: 16px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    color: #087e9b;
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>Gangaa Aqua Tech</h2>
+        <p>Create New Worker Account</p>
+    </div>
+
+    <form id="workerForm">
+
+        <div class="form-group">
+            <label>Worker Name</label>
+            <input type="text" id="name"
+                   placeholder="Enter worker name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Worker Email</label>
+            <input type="email" id="email"
+                   placeholder="Enter worker email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password"
+                   placeholder="Create password"
+                   minlength="8" required>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword"
+                   placeholder="Confirm password"
+                   minlength="8" required>
+        </div>
+
+        <button type="submit" id="createBtn">
+            Create Worker Account
+        </button>
+
+        <p id="message"></p>
+
+    </form>
+
+    <a href="index.html" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+
+const API_URL = "http://localhost:4000";
+
+document.getElementById("workerForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    const message = document.getElementById("message");
+    const button = document.getElementById("createBtn");
+
+    message.style.color = "red";
+
+    if (password.length < 8) {
+        message.textContent = "Password must contain at least 8 characters.";
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match!";
+        return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        message.textContent = "Please login as Admin first.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating Account...";
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/api/auth/create-worker`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    password: password
+                })
+            }
+        );
+
+        const responseText = await response.text();
+
+let result = {};
+
+if (responseText) {
+    try {
+        result = JSON.parse(responseText);
+    } catch {
+        result = { message: responseText };
+    }
+}
+
+if (!response.ok) {
+    throw new Error(
+        result.message || `Worker creation failed. Status: ${response.status}`
+    );
+}
+
+        message.style.color = "green";
+        message.textContent = "Worker account created successfully!";
+
+        document.getElementById("workerForm").reset();
+
+    } catch (error) {
+
+        message.style.color = "red";
+        message.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Create Worker Account";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
