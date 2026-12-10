@@ -608,7 +608,14 @@ async function loadBills() {
             <tr><td colspan="7" class="empty">Loading bills...</td></tr>
         `;
 
-        const response = await fetch(API_URL);
+    const token = localStorage.getItem("token");
+
+const response = await fetch(API_URL, {
+    method: "GET",
+    headers: {
+        "Authorization": "Bearer " + token
+    }
+});
 
         if (!response.ok) {
             throw new Error("Failed to load invoices");
@@ -808,7 +815,14 @@ function changePage(direction) {
 // View Invoice Details
 async function viewBill(invoiceId) {
     try {
-        const response = await fetch(`${API_URL}/${invoiceId}`);
+        const token = localStorage.getItem("token");
+
+const response = await fetch(`${API_URL}/${invoiceId}`, {
+    method: "GET",
+    headers: {
+        "Authorization": "Bearer " + token
+    }
+});
 
         if (!response.ok) {
             throw new Error("Invoice not found");
@@ -935,8 +949,13 @@ async function deleteBill(invoiceId) {
     }
 
     try {
+       const token = localStorage.getItem("token");
+
         const response = await fetch(`${API_URL}/${invoiceId}`, {
-            method: "DELETE"
+            method: "DELETE",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
         });
 
         if (!response.ok) {
@@ -996,9 +1015,17 @@ async function shareInvoiceWhatsApp(invoiceId) {
 
     try {
 
-        const response = await fetch(
-            `${API_URL}/download/${invoiceId}`
-        );
+        const token = localStorage.getItem("token");
+
+const response = await fetch(
+    `${API_URL}/download/${invoiceId}`,
+    {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    }
+);
 
         if (!response.ok) {
             throw new Error("PDF download failed");

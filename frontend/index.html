@@ -9,7 +9,7 @@
     if (!localStorage.getItem("token")) {
         window.location.replace("Login.html");
     }
-</script>
+    </script>
     <title>Gangaa Aqua Tech - Dashboard</title>
 
     <style>
@@ -791,15 +791,43 @@ function showLowStock() {
 }
 
 // Load Dashboard
+
 async function loadDashboard() {
     try {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            window.location.replace("Login.html");
+            return;
+        }
+
+        const headers = {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        };
+
         const [billResponse, productResponse] = await Promise.all([
-            fetch("https://gangaa-bill.onrender.com/invoices"),
-            fetch("https://gangaa-bill.onrender.com/api/products")
+            fetch("https://gangaa-bill.onrender.com/invoices", {
+                method: "GET",
+                headers: headers
+            }),
+
+            fetch("https://gangaa-bill.onrender.com/api/products", {
+                method: "GET",
+                headers: headers
+            })
         ]);
 
-        if (!billResponse.ok || !productResponse.ok) {
-            throw new Error("API loading failed");
+        if (!billResponse.ok) {
+            throw new Error(
+                `Bills API Error: ${billResponse.status}`
+            );
+        }
+
+        if (!productResponse.ok) {
+            throw new Error(
+                `Products API Error: ${productResponse.status}`
+            );
         }
 
         bills = await billResponse.json();
@@ -815,13 +843,14 @@ async function loadDashboard() {
     } catch (error) {
         console.error("Dashboard Error:", error);
 
-        document.getElementById("lowStockTable").innerHTML = `
-            <tr><td colspan="5">Unable to load products</td></tr>`;
+        document.getElementById("lowStockTable").innerHTML =
+            `<tr><td colspan="5">${error.message}</td></tr>`;
 
-        document.getElementById("recentBills").innerHTML = `
-            <tr><td colspan="4">Unable to load bills</td></tr>`;
+        document.getElementById("recentBills").innerHTML =
+            `<tr><td colspan="4">${error.message}</td></tr>`;
     }
 }
+
 
 // Current Date
 document.getElementById("currentDate").textContent =
