@@ -539,22 +539,26 @@ let editId = null;
 // 1. Load products from MySQL
 async function loadProducts() {
     try {
-        const response = await fetch(API_URL);
+        const token = localStorage.getItem("token");
+
+        const response = await fetch(API_URL, {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
 
         if (!response.ok) {
-            throw new Error("Failed to load products");
+            throw new Error("Failed: " + response.status);
         }
 
         products = await response.json();
-
         displayProducts();
 
     } catch (error) {
         console.error(error);
-        alert("Unable to load products. Check backend connection.");
+        alert("Unable to load products: " + error.message);
     }
 }
-
 // 2. Add or Update Product
 document.getElementById("productForm")
     .addEventListener("submit", async function(event) {
@@ -578,15 +582,16 @@ document.getElementById("productForm")
             : `${API_URL}/${editId}`;
 
         const method = editId === null ? "POST" : "PUT";
+const token = localStorage.getItem("token");
 
-        const response = await fetch(url, {
-            method: method,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(product)
-        });
-
+const response = await fetch(url, {
+    method: method,
+    headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify(product)
+});
         if (!response.ok) {
             throw new Error("Product save failed");
         }
@@ -720,9 +725,14 @@ async function deleteProduct(id) {
     }
 
     try {
-        const response = await fetch(`${API_URL}/${id}`, {
-            method: "DELETE"
-        });
+       const token = localStorage.getItem("token");
+
+const response = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+    headers: {
+        "Authorization": "Bearer " + token
+    }
+});
 
         if (!response.ok) {
             throw new Error("Delete failed");
