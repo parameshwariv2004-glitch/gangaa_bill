@@ -550,28 +550,33 @@ function renderMonthly() {
     '<tr><td colspan="5" class="empty">No monthly records found</td></tr>';
 }
 
+function authFetch(path) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+        window.location.href = "Login.html";
+        return Promise.reject(new Error("Please log in first"));
+    }
+    return fetch("https://gangaa-bill.onrender.com" + path, {
+        headers: { Authorization: "Bearer " + token }
+    }).then(res => {
+        if (!res.ok) throw new Error("Server returned " + res.status);
+        return res.json();
+    });
+}
+
 async function loadReports() {
     try {
-        const [billResponse, productResponse] = await Promise.all([
-            fetch("https://gangaa-bill.onrender.com/invoices"),
-            fetch("https://gangaa-bill.onrender.com/api/products")
+        [bills, products] = await Promise.all([
+            authFetch("/invoices"),
+            authFetch("/api/products")
         ]);
-
-        if (!billResponse.ok || !productResponse.ok) {
-            throw new Error("API loading failed");
-        }
-
-        bills = await billResponse.json();
-        products = await productResponse.json();
-
         showMainCards();
         renderSummary(bills);
         renderToday();
         renderDaily();
         renderMonthly();
-
     } catch (error) {
-        alert("Unable to load reports. Please check Spring Boot.");
+        alert("Unable to load reports: " + error.message);
         console.error(error);
     }
 }
