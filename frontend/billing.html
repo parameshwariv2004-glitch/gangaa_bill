@@ -352,10 +352,12 @@ td select {
         <a href="billing.html" class="active">Create Bill</a>
         <a href="history.html">Bill History</a>
         <a href="report.html">Reports</a>
+        <a href="#" onclick="logout(); return false;">Logout</a>
     </nav>
 
     <nav id="workerMenu" style="display:none;">
         <a href="billing.html" class="active">Create Bill</a>
+            <a href="#" onclick="logout(); return false;">Logout</a>
     </nav>
 </div>
 
@@ -1173,7 +1175,13 @@ async function printBill() {
 }
 
 /* NEW BILL */
+/* LOGOUT */
 
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    window.location.href = "Login.html";
+}
 function newBill() {
 
     if (!confirm("Start a new bill?")) return;
