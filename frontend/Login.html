@@ -467,7 +467,15 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
         });
 
-        const data = await response.json();
+        const responseText = await response.text();
+
+let data = {};
+
+try {
+    data = responseText ? JSON.parse(responseText) : {};
+} catch (error) {
+    throw new Error("Server returned invalid response");
+}
 
         if (!response.ok) {
 

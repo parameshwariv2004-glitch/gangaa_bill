@@ -38,6 +38,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
+        System.out.println("AUTH HEADER: " + (authHeader != null));
+
+        System.out.println("JWT TOKEN RECEIVED: " +
+                (authHeader != null && authHeader.startsWith("Bearer ")));
+
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -47,46 +52,63 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
 
-            if (jwtService.isTokenValid(token)) {
+            boolean valid = jwtService.isTokenValid(token);
 
-                String email = jwtService.extractEmail(token);
+            System.out.println("JWT VALID: " + valid);
 
-                if (SecurityContextHolder.getContext()
-                        .getAuthentication() == null) {
+            if (!valid) {
+                SecurityContextHolder.clearContext();
+                filterChain.doFilter(request, response);
+                return;
+            }
 
-                    User user = userRepository.findByEmail(email)
-                            .orElse(null);
+            String email = jwtService.extractEmail(token);
 
-                    if (user != null) {
+            User user = userRepository.findByEmail(email)
+                    .orElse(null);
 
-                        String authority = "ROLE_" + user.getRole();
+            System.out.println("USER FOUND: " + (user != null));
 
-                        UsernamePasswordAuthenticationToken authentication =
-                                new UsernamePasswordAuthenticationToken(
-                                        user.getEmail(),
-                                        null,
-                                        Collections.singletonList(
-                                                () -> authority
-                                        )
-                                );
+            System.out.println("USER ROLE: " +
+                    (user != null ? user.getRole() : "NULL"));
 
-                        authentication.setDetails(
-                                new WebAuthenticationDetailsSource()
-                                        .buildDetails(request)
+            if (user != null &&
+                    SecurityContextHolder.getContext()
+                            .getAuthentication() == null) {
+
+                String authority = "ROLE_" + user.getRole();
+
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                user.getEmail(),
+                                null,
+                                Collections.singletonList(
+                                        () -> authority
+                                )
                         );
 
+                authentication.setDetails(
+                        new WebAuthenticationDetailsSource()
+                                .buildDetails(request)
+                );
+
+                SecurityContextHolder.getContext()
+                        .setAuthentication(authentication);
+
+                System.out.println("AUTHENTICATED: " +
                         SecurityContextHolder.getContext()
-                                .setAuthentication(authentication);
-                    }
-                }
+                                .getAuthentication()
+                                .getAuthorities());
             }
 
         } catch (Exception e) {
+
+            System.out.println("JWT AUTHENTICATION ERROR: " +
+                    e.getClass().getSimpleName());
+
             SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);
     }
 }
-
-
