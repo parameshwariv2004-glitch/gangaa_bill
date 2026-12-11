@@ -1,6 +1,6 @@
-
 package com.gangaaaquatech.gangaabilling;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,29 +12,28 @@ public class AdminAccountInitializer {
     @Bean
     public CommandLineRunner createAdmin(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            @Value("${ADMIN_PASSWORD:}") String adminPassword) {
 
         return args -> {
+            if (adminPassword == null || adminPassword.isBlank()) {
+                System.out.println("ADMIN_PASSWORD not set; skipping admin setup.");
+                return;
+            }
 
             String adminEmail = "admin@gangaaaquatech.com";
 
-            if (!userRepository.existsByEmail(adminEmail)) {
+            User admin = userRepository.findByEmail(adminEmail)
+                    .orElseGet(User::new);
 
-                User admin = new User();
+            admin.setName("Gangaa Admin");
+            admin.setEmail(adminEmail);
+            admin.setPassword(passwordEncoder.encode(adminPassword));
+            admin.setRole("ADMIN");
 
-                admin.setName("Gangaa Admin");
-                admin.setEmail(adminEmail);
+            userRepository.save(admin);
 
-                admin.setPassword(
-                    passwordEncoder.encode("ChangeMe@123")
-                );
-
-                admin.setRole("ADMIN");
-
-                userRepository.save(admin);
-
-                System.out.println("Admin account created successfully!");
-            }
+            System.out.println("Admin account ready.");
         };
     }
 }
