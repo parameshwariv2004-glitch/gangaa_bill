@@ -1,13 +1,14 @@
-
 package com.gangaaaquatech.gangaabilling;
 
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDate;
 
 @Service
 public class InvoiceService {
@@ -59,7 +60,8 @@ public class InvoiceService {
         for (InvoiceItem item : invoice.getItems()) {
 
             Product product = productRepository.findById(item.getProductId())
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
+                    .orElseThrow(() -> new RuntimeException(
+                            "Product not found: " + item.getProductId()));
 
             product.setStockQuantity(
                     product.getStockQuantity() - item.getQuantity());
@@ -73,17 +75,18 @@ public class InvoiceService {
 
             total += itemSubtotal;
         }
-calculateInvoiceTotals(invoice, total);
 
-// Calculate Warranty Dates
-calculateWarrantyDates(invoice);
+        calculateInvoiceTotals(invoice, total);
 
-// Assign next sequential bill number
-Integer lastBillNumber = invoiceRepository.findMaxBillNumber();
+        // Calculate Warranty Dates
+        calculateWarrantyDates(invoice);
 
-invoice.setBillNumber(lastBillNumber + 1);
+        // Assign next sequential bill number
+        Integer lastBillNumber = invoiceRepository.findMaxBillNumber();
 
-return invoiceRepository.save(invoice);
+        invoice.setBillNumber(lastBillNumber + 1);
+
+        return invoiceRepository.save(invoice);
     }
 
     // ASSIGN NUMBERS TO EXISTING INVOICES
@@ -110,43 +113,34 @@ return invoiceRepository.save(invoice);
         invoiceRepository.saveAll(invoices);
     }
 
-
     // CALCULATE WARRANTY AND NEXT SERVICE DATE
-private void calculateWarrantyDates(Invoice invoice) {
+    private void calculateWarrantyDates(Invoice invoice) {
 
-    LocalDate installationDate = invoice.getInstallationDate();
+        LocalDate installationDate = invoice.getInstallationDate();
 
-    Integer warrantyMonths = invoice.getWarrantyPeriodMonths();
+        Integer warrantyMonths = invoice.getWarrantyPeriodMonths();
 
-    if (warrantyMonths != null && warrantyMonths <= 0) {
-        throw new RuntimeException("Invalid warranty period");
+        if (warrantyMonths != null && warrantyMonths <= 0) {
+            throw new RuntimeException("Invalid warranty period");
+        }
+
+        if (installationDate == null) {
+            invoice.setWarrantyExpiryDate(null);
+            invoice.setNextServiceDate(null);
+            return;
+        }
+
+        // Calculate Warranty Expiry Date
+        if (warrantyMonths != null) {
+            invoice.setWarrantyExpiryDate(
+                    installationDate.plusMonths(warrantyMonths));
+        } else {
+            invoice.setWarrantyExpiryDate(null);
+        }
+
+        // Calculate Next Service Date (3 Months)
+        invoice.setNextServiceDate(installationDate.plusMonths(3));
     }
-
-    if (installationDate == null) {
-        invoice.setWarrantyExpiryDate(null);
-        invoice.setNextServiceDate(null);
-        return;
-    }
-
-    
-
-    // Calculate Warranty Expiry Date
-    if (warrantyMonths != null) {
-
-        LocalDate expiryDate =
-                installationDate.plusMonths(warrantyMonths);
-
-        invoice.setWarrantyExpiryDate(expiryDate);
-    } else {
-        invoice.setWarrantyExpiryDate(null);
-    }
-
-    // Calculate Next Service Date (3 Months)
-    LocalDate nextServiceDate =
-            installationDate.plusMonths(3);
-
-    invoice.setNextServiceDate(nextServiceDate);
-}
 
     // NORMALIZE BILLING TYPE
     private String normalizeBillingType(String billingType) {
@@ -165,71 +159,67 @@ private void calculateWarrantyDates(Invoice invoice) {
     }
 
     // CALCULATE DISCOUNT, GST AND GRAND TOTAL
-    
-private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
+    private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
 
-    invoice.setSubtotal(subtotal);
+        invoice.setSubtotal(subtotal);
 
-    String billingType =
-            normalizeBillingType(invoice.getBillingType());
+        String billingType =
+                normalizeBillingType(invoice.getBillingType());
 
-    invoice.setBillingType(billingType);
+        invoice.setBillingType(billingType);
 
-    // DIRECT DISCOUNT AMOUNT
-    double discountAmount = invoice.getDiscountAmount();
+        // DIRECT DISCOUNT AMOUNT
+        double discountAmount = invoice.getDiscountAmount();
 
-    if (!Double.isFinite(discountAmount) ||
-            discountAmount < 0 ||
-            discountAmount > subtotal) {
+        if (!Double.isFinite(discountAmount) ||
+                discountAmount < 0 ||
+                discountAmount > subtotal) {
 
-        throw new RuntimeException("Invalid discount amount");
-    }
-
-    double taxableAmount = subtotal - discountAmount;
-
-    invoice.setDiscountAmount(discountAmount);
-    invoice.setDiscountPercentage(0);
-
-    // ESTIMATE BILL
-    if ("ESTIMATE".equals(billingType)) {
-
-        invoice.setGstPercentage(0);
-        invoice.setGstAmount(0);
-        invoice.setTotalAmount(taxableAmount);
-    }
-
-    // GST BILL
-    else {
-
-        double gstPercentage = invoice.getGstPercentage();
-
-        if (!Double.isFinite(gstPercentage) ||
-                gstPercentage < 0 ||
-                gstPercentage > 100) {
-
-            throw new RuntimeException("Invalid GST percentage");
+            throw new RuntimeException("Invalid discount amount");
         }
 
-        double gstAmount =
-                taxableAmount * gstPercentage / 100;
+        double taxableAmount = subtotal - discountAmount;
 
-        invoice.setGstPercentage(gstPercentage);
-        invoice.setGstAmount(gstAmount);
-        invoice.setTotalAmount(taxableAmount + gstAmount);
+        invoice.setDiscountAmount(discountAmount);
+        invoice.setDiscountPercentage(0);
+
+        // ESTIMATE BILL
+        if ("ESTIMATE".equals(billingType)) {
+
+            invoice.setGstPercentage(0);
+            invoice.setGstAmount(0);
+            invoice.setTotalAmount(taxableAmount);
+        }
+
+        // GST BILL
+        else {
+
+            double gstPercentage = invoice.getGstPercentage();
+
+            if (!Double.isFinite(gstPercentage) ||
+                    gstPercentage < 0 ||
+                    gstPercentage > 100) {
+
+                throw new RuntimeException("Invalid GST percentage");
+            }
+
+            double gstAmount = taxableAmount * gstPercentage / 100;
+
+            invoice.setGstPercentage(gstPercentage);
+            invoice.setGstAmount(gstAmount);
+            invoice.setTotalAmount(taxableAmount + gstAmount);
+        }
     }
-}
 
     // GET ALL INVOICES
     @Transactional(readOnly = true)
     public List<Invoice> getAllInvoices() {
-
         return invoiceRepository.findAllWithItems();
     }
 
     // GET INVOICE BY ID
     @Transactional(readOnly = true)
     public Invoice getInvoiceById(Integer id) {
-
         return invoiceRepository.findByIdWithItems(id).orElse(null);
     }
 
@@ -238,18 +228,17 @@ private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
     public void deleteInvoice(Integer id) {
 
         Invoice invoice = invoiceRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Invoice not found"));
+                .orElseThrow(() -> new RuntimeException(
+                        "Invoice not found: " + id));
 
-        // Restore product stock
+        // Restore product stock (product illana skip, error varaadhu)
         for (InvoiceItem item : invoice.getItems()) {
 
-            Product product = productRepository.findById(item.getProductId())
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
-
-            product.setStockQuantity(
-                    product.getStockQuantity() + item.getQuantity());
-
-            productRepository.save(product);
+            productRepository.findById(item.getProductId()).ifPresent(product -> {
+                product.setStockQuantity(
+                        product.getStockQuantity() + item.getQuantity());
+                productRepository.save(product);
+            });
         }
 
         invoiceRepository.delete(invoice);
@@ -279,23 +268,22 @@ private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
             throw new RuntimeException("Please add at least one product");
         }
 
-        // Restore old product stock
+        // Restore old product stock (product illana skip)
         for (InvoiceItem oldItem : existingInvoice.getItems()) {
 
-            Product product = productRepository.findById(oldItem.getProductId())
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
-
-            product.setStockQuantity(
-                    product.getStockQuantity() + oldItem.getQuantity());
-
-            productRepository.save(product);
+            productRepository.findById(oldItem.getProductId()).ifPresent(product -> {
+                product.setStockQuantity(
+                        product.getStockQuantity() + oldItem.getQuantity());
+                productRepository.save(product);
+            });
         }
 
         // Check new stock availability
         for (InvoiceItem newItem : newInvoice.getItems()) {
 
             Product product = productRepository.findById(newItem.getProductId())
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
+                    .orElseThrow(() -> new RuntimeException(
+                            "Product not found: " + newItem.getProductId()));
 
             if (newItem.getQuantity() <= 0) {
                 throw new RuntimeException("Invalid product quantity");
@@ -308,10 +296,7 @@ private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
         }
 
         // Update customer details
-        existingInvoice.setCustomerName(
-                newInvoice.getCustomerName().trim());
-                existingInvoice.setCustomerPhone(newInvoice.getCustomerPhone());
-
+        existingInvoice.setCustomerName(newInvoice.getCustomerName().trim());
         existingInvoice.setCustomerPhone(newInvoice.getCustomerPhone());
         existingInvoice.setCustomerAddress(newInvoice.getCustomerAddress());
         existingInvoice.setTechnicianName(newInvoice.getTechnicianName());
@@ -320,7 +305,6 @@ private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
         // Update Warranty Details
         existingInvoice.setWarrantyPeriodMonths(
                 newInvoice.getWarrantyPeriodMonths());
-
         existingInvoice.setInstallationDate(
                 newInvoice.getInstallationDate());
 
@@ -330,9 +314,8 @@ private void calculateInvoiceTotals(Invoice invoice, double subtotal) {
 
         existingInvoice.setGstPercentage(newInvoice.getGstPercentage());
 
-      // UPDATE DISCOUNT AMOUNT
-existingInvoice.setDiscountAmount(
-        newInvoice.getDiscountAmount());
+        // Update discount amount
+        existingInvoice.setDiscountAmount(newInvoice.getDiscountAmount());
 
         // Remove old items
         existingInvoice.getItems().clear();
@@ -343,7 +326,8 @@ existingInvoice.setDiscountAmount(
         for (InvoiceItem item : newInvoice.getItems()) {
 
             Product product = productRepository.findById(item.getProductId())
-                    .orElseThrow(() -> new RuntimeException("Product not found"));
+                    .orElseThrow(() -> new RuntimeException(
+                            "Product not found: " + item.getProductId()));
 
             product.setStockQuantity(
                     product.getStockQuantity() - item.getQuantity());
@@ -353,8 +337,7 @@ existingInvoice.setDiscountAmount(
             item.setItemId(null);
             item.setInvoice(existingInvoice);
 
-            double itemSubtotal =
-                    item.getQuantity() * item.getUnitPrice();
+            double itemSubtotal = item.getQuantity() * item.getUnitPrice();
 
             item.setSubtotal(itemSubtotal);
 
@@ -363,29 +346,27 @@ existingInvoice.setDiscountAmount(
             existingInvoice.getItems().add(item);
         }
 
-        // Recalculate discount and GST
-     // Recalculate discount and GST
-            calculateInvoiceTotals(existingInvoice, total);
+        // Recalculate discount, GST and warranty
+        calculateInvoiceTotals(existingInvoice, total);
+        calculateWarrantyDates(existingInvoice);
 
-            // Recalculate Warranty Dates
-            calculateWarrantyDates(existingInvoice);
-
-            return invoiceRepository.save(existingInvoice);
+        return invoiceRepository.save(existingInvoice);
     }
+
     // GET REPORT TOTALS
-@Transactional(readOnly = true)
-public java.util.Map<String, Object> getReportTotals() {
+    @Transactional(readOnly = true)
+    public Map<String, Object> getReportTotals() {
 
-    java.util.Map<String, Object> report = new java.util.HashMap<>();
+        Map<String, Object> report = new HashMap<>();
 
-    report.put("totalBills", invoiceRepository.getTotalBills());
-    report.put("totalSales", invoiceRepository.getTotalSales());
-    report.put("totalGST", invoiceRepository.getTotalGST());
-    report.put("totalDiscount", invoiceRepository.getTotalDiscount());
-    report.put("totalProfit",
-            invoiceRepository.getTotalGrossProfit()
-            - invoiceRepository.getTotalDiscount());
+        report.put("totalBills", invoiceRepository.getTotalBills());
+        report.put("totalSales", invoiceRepository.getTotalSales());
+        report.put("totalGST", invoiceRepository.getTotalGST());
+        report.put("totalDiscount", invoiceRepository.getTotalDiscount());
+        report.put("totalProfit",
+                invoiceRepository.getTotalGrossProfit()
+                - invoiceRepository.getTotalDiscount());
 
-    return report;
-}
+        return report;
+    }
 }
