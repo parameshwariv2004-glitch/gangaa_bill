@@ -11,14 +11,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class QuotationSmsService {
 
-    // Render Environment Variables-la set pannanum
     @Value("${MSG91_AUTHKEY:}")
     private String authKey;
 
     @Value("${MSG91_TEMPLATE_ID:}")
     private String templateId;
 
-    public void sendQuotationSms(Quotation q) throws Exception {
+    // link: customer click panna open aagura quotation page URL
+    public void sendQuotationSms(Quotation q, String link) throws Exception {
 
         if (authKey.isBlank() || templateId.isBlank()) {
             throw new RuntimeException("SMS settings not configured on server");
@@ -29,10 +29,10 @@ public class QuotationSmsService {
             throw new RuntimeException("Customer phone number is missing or invalid");
         }
 
-        // Template variables: VAR1 = quotation number, VAR2 = total amount
+        // VAR1 = quotation number, VAR2 = total, VAR3 = link
         String body = String.format(
-            "{\"template_id\":\"%s\",\"short_url\":\"0\",\"recipients\":[{\"mobiles\":\"91%s\",\"VAR1\":\"%s\",\"VAR2\":\"%.2f\"}]}",
-            templateId, phone, q.getQuotationNumber(), q.getTotalAmount());
+            "{\"template_id\":\"%s\",\"short_url\":\"0\",\"recipients\":[{\"mobiles\":\"91%s\",\"VAR1\":\"%s\",\"VAR2\":\"%.2f\",\"VAR3\":\"%s\"}]}",
+            templateId, phone, q.getQuotationNumber(), q.getTotalAmount(), link);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("https://control.msg91.com/api/v5/flow/"))

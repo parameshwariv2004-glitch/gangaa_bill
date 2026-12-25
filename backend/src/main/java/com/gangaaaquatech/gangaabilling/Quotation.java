@@ -23,6 +23,10 @@ public class Quotation {
     private double gstPercentage;
     private double gstAmount;
     private double totalAmount;
+    private String shareToken;
+
+public String getShareToken() { return shareToken; }
+public void setShareToken(String shareToken) { this.shareToken = shareToken; }
 
     @OneToMany(mappedBy = "quotation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<QuotationItem> items = new ArrayList<>();

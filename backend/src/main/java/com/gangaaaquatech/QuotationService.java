@@ -1,5 +1,7 @@
 package com.gangaaaquatech.gangaabilling;
 
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +25,6 @@ public class QuotationService {
 
         q.setCustomerName(q.getCustomerName().trim());
 
-        // Calculate item subtotals
         double subtotal = 0;
         for (QuotationItem item : q.getItems()) {
             item.setSubtotal(item.getQuantity() * item.getUnitPrice());
@@ -31,7 +32,6 @@ public class QuotationService {
             subtotal += item.getSubtotal();
         }
 
-        // Discount, GST and total
         double discount = q.getDiscountAmount();
         if (discount < 0 || discount > subtotal) {
             throw new RuntimeException("Invalid discount amount");
@@ -44,10 +44,10 @@ public class QuotationService {
         q.setGstAmount(gst);
         q.setTotalAmount(taxable + gst);
 
-        // First save to get the generated ID
-        Quotation saved = quotationRepository.save(q);
+        // Public link-kaaga random token
+        q.setShareToken(UUID.randomUUID().toString().replace("-", ""));
 
-        // Then set the quotation number from the ID
+        Quotation saved = quotationRepository.save(q);
         saved.setQuotationNumber(String.format("QUO-%05d", saved.getQuotationId()));
 
         return quotationRepository.save(saved);
