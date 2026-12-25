@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -35,6 +36,7 @@ public class QuotationController {
 
     // GET ALL QUOTATIONS
     @GetMapping
+    @Transactional(readOnly = true)
     public ResponseEntity<?> getAll() {
         try {
             List<Map<String, Object>> result = new ArrayList<>();
@@ -50,8 +52,9 @@ public class QuotationController {
         }
     }
 
-    // GET ONE QUOTATION (login venum)
+    // GET ONE QUOTATION
     @GetMapping("/{id}")
+    @Transactional(readOnly = true)
     public ResponseEntity<?> getOne(@PathVariable Integer id) {
         return quotationRepository.findById(id)
                 .<ResponseEntity<?>>map(q -> ResponseEntity.ok(toMap(q)))
@@ -59,8 +62,9 @@ public class QuotationController {
                         .body(Map.of("message", "Quotation not found")));
     }
 
-    // PUBLIC: customer link-la irundhu quotation paarkka (login venaam)
+    // PUBLIC: customer link-la irundhu quotation paarkka
     @GetMapping("/public/{token}")
+    @Transactional(readOnly = true)
     public ResponseEntity<?> getPublic(@PathVariable String token) {
         return quotationRepository.findByShareToken(token)
                 .<ResponseEntity<?>>map(q -> ResponseEntity.ok(toMap(q)))
@@ -68,7 +72,7 @@ public class QuotationController {
                         .body(Map.of("message", "Quotation not found")));
     }
 
-    // SEND QUOTATION SMS (link-oda)
+    // SEND QUOTATION SMS
     @PostMapping("/{id}/sms")
     public ResponseEntity<?> sendSms(@PathVariable Integer id) {
         Quotation q = quotationRepository.findById(id).orElse(null);
@@ -79,7 +83,6 @@ public class QuotationController {
         }
 
         try {
-            // Pazhaya quotation-kku token illana, pudhusa generate pannum
             if (q.getShareToken() == null) {
                 q.setShareToken(UUID.randomUUID().toString().replace("-", ""));
                 quotationRepository.save(q);
