@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quotation - Gangaa Aqua Tech</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Times New Roman", Times, serif; background: #f0f5f8; color: #1d2d35; }
@@ -11,22 +12,19 @@
 
   .layout { display: flex; min-height: 100vh; }
 
-  /* Sidebar */
   .sidebar { width: 230px; background: #103d52; color: #fff; padding: 24px 14px; flex-shrink: 0; }
-  .logo { text-align: center; font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 30px; }
+  .logo-text { text-align: center; font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 30px; }
   .nav-item { display: block; padding: 14px 18px; margin-bottom: 8px; border-radius: 6px;
               color: #fff; text-decoration: none; font-size: 17px; cursor: pointer; }
   .nav-item:hover { background: #17566f; }
   .nav-item.active { background: #0a7b93; }
 
-  /* Main */
   .main { flex: 1; padding: 24px 32px; min-width: 0; }
   .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
   h1 { margin: 0; font-size: 30px; color: #0f3b50; }
   .badge { background: #e3f1f4; color: #0f3b50; padding: 10px 16px; border-radius: 6px; font-weight: 700; }
 
-  .card { background: #fff; border-radius: 10px; padding: 24px; margin-bottom: 22px;
-          box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .card { background: #fff; border-radius: 10px; padding: 24px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
   h2 { margin: 0 0 18px; font-size: 22px; color: #0a8197; padding-bottom: 12px; border-bottom: 1px solid #e3e8ec; }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
@@ -46,6 +44,7 @@
   .btn-save { font-size: 18px; padding: 12px 28px; }
   .btn-wa { background: #25d366; }
   .btn-sms { background: #5b3a8c; }
+  .btn-pdf { background: #0f3b50; }
   .btn-view { background: #0a8197; padding: 6px 14px; font-size: 15px; }
   .btn-close { background: #7f8c8d; }
 
@@ -64,6 +63,46 @@
   .detail-info { font-size: 16px; line-height: 1.8; }
   .detail-totals { text-align: right; font-size: 16px; line-height: 1.9; margin-top: 14px; }
 
+  /* ===== QUOTATION SHEET (Print / Image) ===== */
+  #printArea { display: none; }
+  #printArea.pdf-mode {
+    display: block; position: fixed; top: 0; left: 0; z-index: 9999; width: 750px;
+  }
+
+  @page { size: A4; margin: 10mm; }
+
+  @media print {
+    .layout { display: none !important; }
+    #printArea { display: block !important; position: static !important; width: auto !important; }
+  }
+
+  .sheet { background: #e8f6fa; color: #111; padding: 26px 30px; font-family: "Times New Roman", Times, serif; font-size: 14px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .sheet-logo { width: 95px; height: 95px; object-fit: contain; }
+  .sheet-company { flex: 1; text-align: center; font-size: 26px; font-weight: 700; color: #111; }
+  .sheet-spacer { width: 95px; }
+
+  .sheet-row { display: flex; justify-content: space-between; margin-top: 18px; gap: 20px; }
+  .sheet-col { line-height: 1.55; }
+  .sheet-col.right { text-align: right; }
+  .sheet-label { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+  .sheet-bold { font-weight: 700; }
+  .sheet-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+
+  .sheet-line { border-bottom: 1px solid #888; margin: 14px 0 16px; }
+
+  .sheet table { width: 100%; border-collapse: collapse; margin-top: 0; }
+  .sheet th { background: #1d5e42; color: #fff; padding: 8px; border: 1px solid #1d5e42; font-size: 14px; text-align: left; }
+  .sheet td { padding: 8px; border: 1px solid #7fa596; font-size: 14px; background: #f7fcfd; color: #111; }
+  .sheet th.r, .sheet td.r { text-align: right; }
+  .sheet th.c, .sheet td.c { text-align: center; }
+
+  .sheet-sum { width: 360px; margin: 14px 0 0 auto; }
+  .sheet-sum div { display: flex; justify-content: space-between; padding: 3px 0; font-size: 14px; }
+  .sheet-sum .grand { border-top: 1px solid #555; margin-top: 4px; padding-top: 6px; font-size: 16px; font-weight: 700; }
+
+  .sheet-note { margin-top: 28px; font-size: 13px; }
+
   @media (max-width: 800px) {
     .layout { flex-direction: column; }
     .sidebar { width: 100%; }
@@ -75,7 +114,7 @@
 <div class="layout">
 
   <aside class="sidebar">
-    <div class="logo">GANGAA<br>AQUA TECH</div>
+    <div class="logo-text">GANGAA<br>AQUA TECH</div>
     <a class="nav-item" href="history.html">Create Bill</a>
     <a class="nav-item active" href="quotation.html">Quotation</a>
     <a class="nav-item" href="#" onclick="logout()">Logout</a>
@@ -87,7 +126,6 @@
       <div class="badge" id="qBadge">Quotation: New</div>
     </div>
 
-    <!-- NEW QUOTATION FORM -->
     <div class="card">
       <h2>Customer Details</h2>
       <div class="grid">
@@ -149,13 +187,13 @@
         <strong>Quotation Saved: <span id="qNo"></span></strong>
         <div class="result-actions">
           <button class="btn-view" onclick="viewQuotation(savedQuotation)">View</button>
-          <button class="btn-wa" onclick="sendWhatsApp()">Send via WhatsApp</button>
+          <button class="btn-pdf" onclick="printQuotation(savedQuotation)">Print</button>
+          <button class="btn-wa" onclick="sendWhatsApp()">Send via WhatsApp (Image)</button>
           <button class="btn-sms" onclick="sendSms()">Send via SMS</button>
         </div>
       </div>
     </div>
 
-    <!-- VIEW PANEL -->
     <div class="card detail" id="detailCard">
       <h2>Quotation Details</h2>
       <div class="detail-head">
@@ -184,7 +222,6 @@
       </div>
     </div>
 
-    <!-- SAVED QUOTATIONS LIST -->
     <div class="card">
       <h2>Saved Quotations</h2>
       <table class="list-table">
@@ -198,8 +235,80 @@
   </main>
 </div>
 
+<!-- QUOTATION SHEET: used for Print and for the image sent via WhatsApp -->
+<div id="printArea">
+  <div class="sheet">
+    <div class="sheet-head">
+      <img class="sheet-logo" src="logo.png" alt="" onerror="this.style.display='none'">
+      <div class="sheet-company">SRI GANGAA AQUA TECH</div>
+      <div class="sheet-spacer"></div>
+    </div>
+
+    <div class="sheet-row">
+      <div class="sheet-col">
+        <div class="sheet-label">Prepared for</div>
+        <div class="sheet-bold" id="pName"></div>
+        <div id="pPhone"></div>
+        <div id="pAddr"></div>
+      </div>
+      <div class="sheet-col right">
+        <div class="sheet-title">QUOTATION</div>
+        <div>Quotation No: <span id="pNo"></span></div>
+        <div>Date: <span id="pDate"></span></div>
+      </div>
+    </div>
+
+    <div class="sheet-row" style="margin-top: 20px;">
+      <div class="sheet-col">
+        <div class="sheet-label">Prepared by</div>
+        <div class="sheet-bold">Gangaa Aqua Tech</div>
+        <div>79 Nehruji Nagar, Opp. Professional Courier,</div>
+        <div>80 Feet Road, Dindigul.</div>
+        <div>Phone: +91 96595 60006</div>
+        <div>Email: gangaaaquatech@gmail.com</div>
+        <div>GSTIN: 33BGYPS6696F1ZF</div>
+      </div>
+    </div>
+
+    <div class="sheet-line"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="c" style="width: 40px;">#</th>
+          <th>Description</th>
+          <th class="r" style="width: 160px;">Total (Rs.)</th>
+        </tr>
+      </thead>
+      <tbody id="pItems"></tbody>
+    </table>
+
+    <div class="sheet-sum">
+      <div><span>Subtotal</span><span id="pSub"></span></div>
+      <div><span>Discount</span><span id="pDisc"></span></div>
+      <div><span>Amount After Discount</span><span id="pAfter"></span></div>
+      <div><span>CGST (<span id="pCgstPct"></span>%)</span><span id="pCgst"></span></div>
+      <div><span>SGST (<span id="pSgstPct"></span>%)</span><span id="pSgst"></span></div>
+      <div class="grand"><span>Grand Total</span><span id="pTot"></span></div>
+    </div>
+
+    <div class="sheet-note">
+      This is a quotation, not a tax invoice. Prices may change based on stock availability.
+    </div>
+  </div>
+</div>
+
 <script>
 const API = "https://gangaa-bill.onrender.com";
+
+const SHOP = {
+  name: "SRI GANGAA AQUA TECH",
+  address: "79 Nehruji Nagar, Opp. Professional Courier, 80 Feet Road, Dindigul.",
+  phone: "+91 96595 60006",
+  email: "gangaaaquatech@gmail.com",
+  gstin: "33BGYPS6696F1ZF"
+};
+
 let products = [];
 let savedQuotation = null;
 
@@ -334,7 +443,7 @@ async function saveQuotation() {
   }
 }
 
-// VIEW
+// VIEW (screen)
 function viewQuotation(q) {
   if (!q) { alert("Please save the quotation first"); return; }
 
@@ -364,6 +473,46 @@ function viewQuotation(q) {
 
 function closeView() {
   document.getElementById("detailCard").style.display = "none";
+}
+
+// FILL THE QUOTATION SHEET (used by Print and Image)
+function fillSheet(q) {
+  const gstPct = Number(q.gstPercentage || 0);
+  const gstAmt = Number(q.gstAmount || 0);
+  const discount = Number(q.discountAmount || 0);
+  const subtotal = Number(q.subtotal || 0);
+  const afterDiscount = subtotal - discount;
+  const half = gstPct / 2;
+  const halfAmt = gstAmt / 2;
+
+  document.getElementById("pName").textContent = q.customerName || "";
+  document.getElementById("pPhone").textContent = q.customerPhone ? "Phone: " + q.customerPhone : "";
+  document.getElementById("pAddr").textContent = q.customerAddress || "";
+  document.getElementById("pNo").textContent = q.quotationNumber || "";
+  document.getElementById("pDate").textContent = fmtDate(q.quotationDate);
+
+  document.getElementById("pItems").innerHTML = (q.items || []).map((i, idx) => `
+    <tr>
+      <td class="c">${idx + 1}</td>
+      <td>${i.productName} - Qty: ${i.quantity} | Rate: Rs. ${fmt(i.unitPrice)}</td>
+      <td class="r">${fmt(i.subtotal)}</td>
+    </tr>`).join("");
+
+  document.getElementById("pSub").textContent = "Rs. " + fmt(subtotal);
+  document.getElementById("pDisc").textContent = "Rs. -" + fmt(discount);
+  document.getElementById("pAfter").textContent = "Rs. " + fmt(afterDiscount);
+  document.getElementById("pCgstPct").textContent = half.toFixed(2);
+  document.getElementById("pSgstPct").textContent = half.toFixed(2);
+  document.getElementById("pCgst").textContent = "Rs. " + fmt(halfAmt);
+  document.getElementById("pSgst").textContent = "Rs. " + fmt(halfAmt);
+  document.getElementById("pTot").textContent = "Rs. " + fmt(q.totalAmount);
+}
+
+// PRINT
+function printQuotation(q) {
+  if (!q) { alert("Please save the quotation first"); return; }
+  fillSheet(q);
+  window.print();
 }
 
 // SAVED LIST
@@ -397,31 +546,67 @@ function viewQuotationById(id) {
   viewQuotation(q);
 }
 
-// WHATSAPP
+// WHATSAPP MESSAGE TEXT (sent along with the image)
 function buildMessage(q) {
-  const items = q.items
-    .map(i => `${i.productName} x${i.quantity} = ₹${i.subtotal}`)
-    .join("\n");
+  return `Dear ${q.customerName},
 
-  return `Gangaa Aqua Tech
-Quotation: ${q.quotationNumber}
-Customer: ${q.customerName}
+Please find your quotation ${q.quotationNumber} from *${SHOP.name}*.
 
-${items}
+Total: *Rs. ${fmt(q.totalAmount)}*
 
-Subtotal: ₹${q.subtotal}
-Discount: ₹${q.discountAmount}
-GST: ₹${q.gstAmount}
-Total: ₹${q.totalAmount}
+${SHOP.address}
+Ph: ${SHOP.phone}
 
 Thank you!`;
 }
 
-function sendWhatsApp() {
+// WHATSAPP WITH IMAGE
+async function sendWhatsApp() {
   if (!savedQuotation) { alert("Please save the quotation first"); return; }
   const q = savedQuotation;
-  const num = "91" + (q.customerPhone || "").replace(/\D/g, "");
-  window.open(`https://wa.me/${num}?text=${encodeURIComponent(buildMessage(q))}`, "_blank");
+
+  try {
+    fillSheet(q);
+    const el = document.getElementById("printArea");
+    el.classList.add("pdf-mode");
+
+    const canvas = await html2canvas(el, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      useCORS: true
+    });
+
+    el.classList.remove("pdf-mode");
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    const fileName = q.quotationNumber + ".png";
+    const file = new File([blob], fileName, { type: "image/png" });
+    const text = buildMessage(q);
+
+    // Mobile: WhatsApp share sheet with image attached
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text: text });
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
+    }
+
+    // Desktop: image download + WhatsApp Web open with message
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    a.click();
+
+    const num = "91" + (q.customerPhone || "").replace(/\D/g, "");
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank");
+    alert("Image download aagiduchu. WhatsApp-la andha image-ah attach panni send pannunga.");
+  } catch (e) {
+    document.getElementById("printArea").classList.remove("pdf-mode");
+    console.error(e);
+    alert("Image create aagala: " + e.message);
+  }
 }
 
 // SMS
