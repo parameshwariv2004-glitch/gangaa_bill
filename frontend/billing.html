@@ -3,1260 +3,457 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gangaa Aqua Tech - Billing</title>
-
+<title>Quotation - Gangaa Aqua Tech</title>
 <style>
-* {
-    box-sizing: border-box;
-}
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Times New Roman", Times, serif; background: #f0f5f8; color: #1d2d35; }
+  input, select, button, textarea { font-family: "Times New Roman", Times, serif; }
 
-body {
-    margin: 0;
-    font-family: "Times New Roman", Times, serif;
-    font-size: 18px;
-    background: #f2f7f9;
-    color: #1e293b;
-}
+  .layout { display: flex; min-height: 100vh; }
 
-.sidebar {
-    width: 240px;
-    height: 100vh;
-    position: fixed;
-    background: #103b50;
-    color: white;
-    padding: 25px 15px;
-}
+  /* Sidebar */
+  .sidebar { width: 230px; background: #103d52; color: #fff; padding: 24px 14px; flex-shrink: 0; }
+  .logo { text-align: center; font-size: 30px; font-weight: 700; line-height: 1.3; margin-bottom: 30px; }
+  .nav-item { display: block; padding: 14px 18px; margin-bottom: 8px; border-radius: 6px;
+              color: #fff; text-decoration: none; font-size: 17px; cursor: pointer; }
+  .nav-item:hover { background: #17566f; }
+  .nav-item.active { background: #0a7b93; }
 
-.logo {
-    font-size: 25px;
-    font-weight: bold;
-    text-align: center;
-    margin-bottom: 35px;
-}
+  /* Main */
+  .main { flex: 1; padding: 24px 32px; min-width: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 35px; color: #0f3b50; }
+  .badge { background: #e3f1f4; color: #0f3b50; padding: 10px 16px; border-radius: 6px; font-weight: 700; }
 
-.sidebar a {
-    display: block;
-    padding: 14px;
-    margin: 8px 0;
-    color: white;
-    text-decoration: none;
-    border-radius: 7px;
-    font-size: 19px;
-}
+  .card { background: #fff; border-radius: 10px; padding: 24px; margin-bottom: 22px;
+          box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  h2 { margin: 0 0 18px; font-size: 30px; color: #0a8197; padding-bottom: 12px; border-bottom: 1px solid #e3e8ec; }
 
-.sidebar a:hover,
-.sidebar a.active {
-    background: #087e9b;
-}
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+  label { display: block; font-weight: 700; font-size: 22px; margin-bottom: 6px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid #cfd8dc; border-radius: 6px; font-size: 16px; background: #fff; }
+  input:focus, select:focus { outline: none; border-color: #0a8197; }
 
-.main {
-    margin-left: 240px;
-    padding: 30px;
-}
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th { text-align: left; padding: 10px; background: #f5f9fb; color: #0f3b50; font-size: 22px; border-bottom: 2px solid #e3e8ec; }
+  td { padding: 8px 10px; border-bottom: 1px solid #eef2f4; vertical-align: middle; font-size: 16px; }
+  td input, td select { min-width: 120px; }
 
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
+  button { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 22px; font-weight: 700; color: #fff; background: #0a8197; }
+  button:hover { opacity: .92; }
+  .btn-add { background: #2e7d5b; margin-top: 14px; }
+  .btn-del { background: #c0392b; padding: 6px 12px; }
+  .btn-save { font-size: 20px; padding: 12px 28px; }
+  .btn-wa { background: #25d366; }
+  .btn-sms { background: #5b3a8c; }
+  .btn-view { background: #0a8197; padding: 6px 14px; font-size: 15px; }
+  .btn-close { background: #7f8c8d; }
 
-.header h1 {
-    margin: 0;
-    font-size: 32px;
-    color: #103b50;
-}
+  .totals { margin-top: 20px; text-align: right; font-size: 17px; line-height: 2; }
+  .totals .grand { font-size: 22px; font-weight: 700; color: #0f3b50; }
 
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-    margin-bottom: 22px;
-}
+  .actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .result { display: none; margin-top: 16px; padding: 18px; background: #e8f5ee; border-radius: 8px; border: 1px solid #bfe3cf; }
+  .result-actions { margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap; }
 
-.card h2 {
-    margin-top: 0;
-    color: #087e9b;
-    font-size: 25px;
-    border-bottom: 1px solid #e2e8f0;
-    padding-bottom: 12px;
-}
+  .list-table td, .list-table th { font-size: 18px; }
+  .status { font-size: 15px; color: #555; margin-top: 8px; }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-}
+  .detail { display: none; }
+  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .detail-info { font-size: 16px; line-height: 1.8; }
+  .detail-totals { text-align: right; font-size: 16px; line-height: 1.9; margin-top: 14px; }
 
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-
-label {
-    font-size: 18px;
-    font-weight: bold;
-}
-
-input,
-select,
-textarea {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-family: "Times New Roman", Times, serif;
-    font-size: 18px;
-    outline: none;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: #087e9b;
-}
-
-textarea {
-    resize: vertical;
-}
-
-button {
-    font-family: "Times New Roman", Times, serif;
-    font-size: 18px;
-    border: none;
-    border-radius: 6px;
-    padding: 11px 18px;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.add-btn {
-    background: #087e9b;
-    color: white;
-    margin-bottom: 15px;
-}
-
-.remove-btn {
-    background: #dc3545;
-    color: white;
-    padding: 8px 12px;
-}
-
-.save-btn {
-    background: #087e9b;
-    color: white;
-}
-
-.print-btn {
-    background: #198754;
-    color: white;
-}
-
-.new-btn {
-    background: #64748b;
-    color: white;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 12px;
-    min-width: 650px;
-}
-
-.table-wrapper {
-    overflow-x: auto;
-}
-
-th,
-td {
-    border: 1px solid #e2e8f0;
-    padding: 12px;
-    text-align: center;
-    font-size: 17px;
-}
-
-th {
-    background: #e8f5f8;
-    color: #103b50;
-    font-size: 18px;
-}
-
-td input,
-td select {
-    min-width: 90px;
-}
-
-.summary {
-    width: 350px;
-    max-width: 100%;
-    margin-left: auto;
-    margin-top: 20px;
-}
-
-.summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    font-size: 19px;
-}
-
-.summary-row input {
-    width: 120px;
-    text-align: right;
-}
-
-.grand-total {
-    border-top: 2px solid #087e9b;
-    font-size: 24px;
-    font-weight: bold;
-    color: #087e9b;
-    padding-top: 15px;
-}
-
-.actions {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 25px;
-}
-
-.invoice-no {
-    background: #e8f5f8;
-    padding: 12px;
-    border-radius: 6px;
-    font-weight: bold;
-    color: #103b50;
-}
-
-.empty-message {
-    text-align: center;
-    color: #64748b;
-    padding: 20px;
-}
-
-.hidden {
-    display: none !important;
-}
-
-.billing-options {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 22px;
-}
-
-.billing-option {
-    flex: 1;
-    padding: 18px;
-    background: white;
-    border: 2px solid #cbd5e1;
-    color: #103b50;
-    font-weight: bold;
-    border-radius: 8px;
-}
-
-.billing-option.selected {
-    border-color: #087e9b;
-    background: #e8f5f8;
-    color: #087e9b;
-}
-
-@media(max-width: 850px) {
-    .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-    }
-
-    .sidebar a {
-        display: inline-block;
-    }
-
-    .main {
-        margin-left: 0;
-        padding: 15px;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .header h1 {
-        font-size: 26px;
-    }
-}
-
-@media(max-width:600px) {
-    .billing-options {
-        flex-direction: column;
-    }
-}
-
-@media print {
-    .sidebar,
-    .no-print,
-    .header {
-        display: none !important;
-    }
-
-    body {
-        background: white;
-        font-size: 16px;
-    }
-
-    .main {
-        margin: 0;
-        padding: 0;
-    }
-
-    .card {
-        box-shadow: none;
-        border: none;
-        padding: 10px;
-    }
-
-    input,
-    select,
-    textarea {
-        border: none;
-        padding: 2px;
-        appearance: none;
-    }
-
-    .remove-btn {
-        display: none;
-    }
-
-    table {
-        min-width: 0;
-    }
-}
+  @media (max-width: 800px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
-
 <body>
+<div class="layout">
 
-<div class="sidebar no-print">
+  <aside class="sidebar">
     <div class="logo">GANGAA<br>AQUA TECH</div>
+    <a class="nav-item" href="history.html">Create Bill</a>
+    <a class="nav-item active" href="quotation.html">Quotation</a>
+    <a class="nav-item" href="#" onclick="logout()">Logout</a>
+  </aside>
 
-    <nav id="adminMenu">
-        <a href="index.html">Dashboard</a>
-        <a href="product.html">Products</a>
-        <a href="billing.html" class="active">Create Bill</a>
-        <a href="history.html">Bill History</a>
-        <a href="report.html">Reports</a>
-        <a href="#" onclick="logout(); return false;">Logout</a>
-    </nav>
-
-    <nav id="workerMenu" style="display:none;">
-        <a href="billing.html" class="active">Create Bill</a>
-            <a href="#" onclick="logout(); return false;">Logout</a>
-    </nav>
-</div>
-
-<div class="main">
-
-    <div class="header">
-        <h1>Create New Bill</h1>
-        <div class="invoice-no">
-            Invoice: <span id="invoiceNo"></span>
-        </div>
+  <main class="main">
+    <div class="topbar">
+      <h1>Create Quotation</h1>
+      <div class="badge" id="qBadge">Quotation: New</div>
     </div>
 
-    <!-- BILLING TYPE SELECTION -->
-
-    <div class="billing-options no-print" id="billingOptions">
-
-        <button class="billing-option"
-            id="gstOption"
-            onclick="selectBillingType('GST')">
-            GST BILLING
-        </button>
-
-        <button class="billing-option"
-            id="estimateOption"
-            onclick="selectBillingType('ESTIMATE')">
-            ESTIMATE BILLING
-        </button>
-
+    <!-- NEW QUOTATION FORM -->
+    <div class="card">
+      <h2>Customer Details</h2>
+      <div class="grid">
+        <div>
+          <label>Customer Name *</label>
+          <input id="custName" placeholder="Enter customer name">
+        </div>
+        <div>
+          <label>Phone Number</label>
+          <input id="custPhone" placeholder="Enter phone number">
+        </div>
+        <div>
+          <label>Customer Address</label>
+          <input id="custAddr" placeholder="Enter address">
+        </div>
+        <div>
+          <label>Quotation Date</label>
+          <input id="qDate" type="date" readonly>
+        </div>
+      </div>
     </div>
 
-    <!-- CUSTOMER DETAILS -->
-
-    <div class="card bill-form hidden" id="customerCard">
-
-        <h2>Customer Details</h2>
-
-        <div class="form-grid">
-
-            <div class="field">
-                <label>Customer Name *</label>
-                <input type="text" id="customer"
-                    placeholder="Enter customer name">
-            </div>
-
-            <div class="field">
-                <label>Customer ID</label>
-                <input type="text" id="customerId"
-                    placeholder="Example: GAT-001">
-            </div>
-
-            <div class="field">
-                <label>Phone Number</label>
-                <input type="tel" id="phone"
-                    placeholder="Enter phone number">
-            </div>
-
-            <div class="field">
-                <label>Invoice Date</label>
-                <input type="date" id="date">
-            </div>
-
-            <!-- WARRANTY DETAILS -->
-
-            <div class="field">
-                <label>Installation Date</label>
-                <input type="date" id="installationDate">
-            </div>
-
-            <div class="field">
-                <label>Warranty Period (Months)</label>
-                <input type="number"
-                    id="warrantyPeriodMonths"
-                    min="1"
-                    step="1"
-                    placeholder="Example: 12, 24, 36">
-            </div>
-
-            <div class="field">
-                <label>Technician Name</label>
-                <input type="text" id="technicianName"
-                    placeholder="Enter technician name">
-            </div>
-
-            <div class="field">
-                <label>Payment Mode</label>
-                <select id="paymentMode">
-                    <option value="Cash">Cash</option>
-                    <option value="UPI">UPI</option>
-                    <option value="Card">Card</option>
-                    <option value="Bank Transfer">Bank Transfer</option>
-                    <option value="Credit">Credit</option>
-                </select>
-            </div>
-
-            <div class="field" style="grid-column:1/-1">
-                <label>Customer Address</label>
-                <textarea id="address" rows="2"
-                    placeholder="Enter address"></textarea>
-            </div>
-
-        </div>
+    <div class="card">
+      <h2>Product Details</h2>
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Quantity</th><th>Price ₹</th><th>Amount ₹</th><th></th></tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <button class="btn-add" onclick="addRow()">+ Add Product</button>
     </div>
 
-    <!-- PRODUCT DETAILS -->
-
-    <div class="card bill-form hidden" id="productCard">
-
-        <h2>Product Details</h2>
-
-        <button class="add-btn no-print" onclick="addProductRow()">
-            + Add Product
-        </button>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>S.No</th>
-                        <th>Product</th>
-                        <th>Price (₹)</th>
-                        <th>Quantity</th>
-                        <th>Amount (₹)</th>
-                        <th class="no-print">Action</th>
-                    </tr>
-                </thead>
-
-                <tbody id="productRows"></tbody>
-            </table>
+    <div class="card">
+      <h2>Charges</h2>
+      <div class="grid">
+        <div>
+          <label>GST % (optional)</label>
+          <input id="gstPct" type="number" min="0" placeholder="Example: 18" oninput="calc()">
         </div>
-
-        <div id="emptyMessage" class="empty-message">
-            Click + Add Product to select a product.
+        <div>
+          <label>Discount ₹ (optional)</label>
+          <input id="discount" type="number" min="0" placeholder="Example: 500" oninput="calc()">
         </div>
+      </div>
 
-        <!-- SUMMARY -->
+      <div class="totals">
+        Subtotal: ₹<span id="sub">0.00</span><br>
+        Discount: ₹<span id="disc">0.00</span><br>
+        GST: ₹<span id="gst">0.00</span><br>
+        <span class="grand">Total: ₹<span id="tot">0.00</span></span>
+      </div>
 
-        <div class="summary">
+      <div class="actions">
+        <button class="btn-save" onclick="saveQuotation()">Save Quotation</button>
+      </div>
 
-            <div class="summary-row">
-                <span>Subtotal</span>
-                <strong>₹ <span id="subtotal">0.00</span></strong>
-            </div>
-
-            <!-- DISCOUNT FIELDS -->
-
-            <div class="summary-row">
-                <label for="discountAmountInput">Discount Amount (₹)</label>
-                <input type="number"
-                    id="discountAmountInput"
-                    value="0"
-                    min="0"
-                    step="0.01"
-                    placeholder="Enter amount"
-                    oninput="calculateTotal()">
-            </div>
-
-            <div class="summary-row">
-                <span>Discount Amount</span>
-                <strong>- ₹ <span id="discountAmount">0.00</span></strong>
-            </div>
-
-            <!-- GST FIELDS ONLY -->
-
-            <div id="gstFields" class="hidden">
-
-                <div class="summary-row">
-                    <label for="gstRate">GST (%)</label>
-                    <input type="number"
-                        id="gstRate"
-                        value="18"
-                        min="0"
-                        max="100"
-                        step="0.01"
-                        oninput="calculateTotal()">
-                </div>
-
-                <div class="summary-row">
-                    <span>CGST Amount</span>
-                    <strong>₹ <span id="cgstAmount">0.00</span></strong>
-                </div>
-
-                <div class="summary-row">
-                    <span>SGST Amount</span>
-                    <strong>₹ <span id="sgstAmount">0.00</span></strong>
-                </div>
-
-            </div>
-
-            <div class="summary-row grand-total">
-                <span>Grand Total</span>
-                <span>₹ <span id="grandTotal">0.00</span></span>
-            </div>
-
+      <div class="result" id="result">
+        <strong>Quotation Saved: <span id="qNo"></span></strong>
+        <div class="result-actions">
+          <button class="btn-view" onclick="viewQuotation(savedQuotation)">View</button>
+          <button class="btn-wa" onclick="sendWhatsApp()">Send via WhatsApp</button>
+          <button class="btn-sms" onclick="sendSms()">Send via SMS</button>
         </div>
-
-        <!-- ACTION BUTTONS -->
-
-        <div class="actions no-print">
-
-            <button class="save-btn"
-                id="saveButton"
-                onclick="saveBill()">
-                Save Bill
-            </button>
-
-            <button class="print-btn" onclick="printBill()">
-                Print Bill
-            </button>
-
-            <button class="new-btn" onclick="newBill()">
-                New Bill
-            </button>
-
-        </div>
-
+      </div>
     </div>
 
+    <!-- VIEW PANEL -->
+    <div class="card detail" id="detailCard">
+      <h2>Quotation Details</h2>
+      <div class="detail-head">
+        <div class="detail-info">
+          <strong>Quotation No:</strong> <span id="vNo"></span><br>
+          <strong>Date:</strong> <span id="vDate"></span><br>
+          <strong>Customer:</strong> <span id="vName"></span><br>
+          <strong>Phone:</strong> <span id="vPhone"></span><br>
+          <strong>Address:</strong> <span id="vAddr"></span>
+        </div>
+        <button class="btn-close" onclick="closeView()">Close</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Quantity</th><th>Price ₹</th><th>Amount ₹</th></tr>
+        </thead>
+        <tbody id="vItems"></tbody>
+      </table>
+
+      <div class="detail-totals">
+        Subtotal: ₹<span id="vSub"></span><br>
+        Discount: ₹<span id="vDisc"></span><br>
+        GST (<span id="vGstPct"></span>%): ₹<span id="vGst"></span><br>
+        <strong>Total: ₹<span id="vTot"></span></strong>
+      </div>
+    </div>
+
+    <!-- SAVED QUOTATIONS LIST -->
+    <div class="card">
+      <h2>Saved Quotations</h2>
+      <table class="list-table">
+        <thead>
+          <tr><th>Quotation No</th><th>Date</th><th>Customer</th><th>Total ₹</th><th></th></tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+      <div class="status" id="listStatus"></div>
+    </div>
+  </main>
 </div>
 
 <script>
-
+const API = "https://gangaa-bill.onrender.com";
 let products = [];
-let billingType = "";
-let currentBillSaved = false;
-let currentInvoiceId = null;
+let savedQuotation = null;
 
-const API_BASE = "https://gangaa-bill.onrender.com";
+document.getElementById("qDate").valueAsDate = new Date();
 
-/* INVOICE NUMBER */
-
-function setInitialValues() {
-
-    document.getElementById("invoiceNo").textContent = "New";
-
-    document.getElementById("date").value =
-        new Date().toISOString().split("T")[0];
+function authHeaders() {
+  const headers = { "Content-Type": "application/json" };
+  const token = localStorage.getItem("token");
+  if (token) headers["Authorization"] = "Bearer " + token;
+  return headers;
 }
 
-/* BILLING TYPE SELECTION */
-
-function selectBillingType(type) {
-
-    if (currentBillSaved) {
-        alert("Please click New Bill before changing billing type.");
-        return;
-    }
-
-    billingType = type;
-
-    document.getElementById("customerCard")
-        .classList.remove("hidden");
-
-    document.getElementById("productCard")
-        .classList.remove("hidden");
-
-    document.getElementById("gstOption")
-        .classList.toggle("selected", type === "GST");
-
-    document.getElementById("estimateOption")
-        .classList.toggle("selected", type === "ESTIMATE");
-
-    document.getElementById("gstFields")
-        .classList.toggle("hidden", type !== "GST");
-
-    document.getElementById("gstRate").value =
-        type === "GST" ? 18 : 0;
-
-    calculateTotal();
+function priceOf(p) {
+  return Number(p.unitPrice ?? p.price ?? 0);
 }
 
-/* LOAD PRODUCTS */
-
-async function addProductRow() {
-
-    if (currentBillSaved) {
-        alert("Please click New Bill before adding products.");
-        return;
-    }
-
-    if (!billingType) {
-        alert("Please select billing type first.");
-        return;
-    }
-
-    try {
-
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            alert("Please log in first.");
-            window.location.href = "Login.html";
-            return;
-        }
-
-        const response = await fetch(
-            API_BASE + "/api/products",
-            {
-                headers: {
-                    "Authorization": "Bearer " + token
-                }
-            }
-        );
-
-        if (response.status === 401 || response.status === 403) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("role");
-            alert("Your session expired. Please log in again.");
-            window.location.href = "Login.html";
-            return;
-        }
-
-        if (!response.ok) {
-            throw new Error("Product API failed");
-        }
-
-        const apiProducts = await response.json();
-
-        products = apiProducts.map(p => ({
-            code: String(p.productId),
-            name: p.productName,
-            selling: Number(p.productPrice),
-            purchase: 0,
-            quantity: Number(p.stockQuantity)
-        }));
-
-        if (products.length === 0) {
-            alert("No products found.");
-            return;
-        }
-
-        const tbody = document.getElementById("productRows");
-        const row = document.createElement("tr");
-
-        let options = '<option value="">Select Product</option>';
-
-        products.forEach((product, index) => {
-
-            options += `
-                <option value="${index}">
-                    ${escapeHTML(product.name)}
-                </option>
-            `;
-
-        });
-
-        row.innerHTML = `
-            <td class="serial"></td>
-
-            <td>
-                <select class="product-select"
-                    onchange="selectProduct(this)">
-                    ${options}
-                </select>
-            </td>
-
-            <td>
-                <input type="number"
-                    class="price"
-                    min="0"
-                    step="0.01"
-                    placeholder="Price"
-                    oninput="calculateRow(this)">
-            </td>
-
-            <td>
-                <input type="number"
-                    class="quantity"
-                    min="1"
-                    value="1"
-                    oninput="calculateRow(this)">
-            </td>
-
-            <td class="amount">0.00</td>
-
-            <td class="no-print">
-                <button class="remove-btn"
-                    onclick="removeRow(this)">
-                    Remove
-                </button>
-            </td>
-        `;
-
-        tbody.appendChild(row);
-
-        document.getElementById("emptyMessage").style.display = "none";
-
-        updateSerialNumbers();
-        calculateTotal();
-
-    } catch (error) {
-
-        console.error(error);
-        alert("Unable to load products from Spring Boot.");
-
-    }
+function fmt(n) {
+  return Number(n || 0).toFixed(2);
 }
 
-/* ESCAPE HTML */
-
-function escapeHTML(value) {
-
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
-
+function fmtDate(d) {
+  if (!d) return "";
+  const dt = new Date(d);
+  return isNaN(dt) ? d : dt.toLocaleDateString("en-IN");
 }
 
-/* SELECT PRODUCT */
-
-function selectProduct(select) {
-
-    let row = select.closest("tr");
-    let index = select.value;
-
-    if (index === "") {
-
-        row.querySelector(".price").value = "";
-        row.dataset.code = "";
-
-        calculateRow(row.querySelector(".quantity"));
-        return;
-    }
-
-    let product = products[Number(index)];
-
-    if (!product) return;
-
-    if (product.quantity <= 0) {
-
-        alert("Stock is not available!");
-
-        select.value = "";
-        row.querySelector(".price").value = "";
-        row.dataset.code = "";
-
-        calculateRow(row.querySelector(".quantity"));
-        return;
-    }
-
-    row.dataset.code = product.code;
-
-    row.querySelector(".price").value = product.selling;
-    row.querySelector(".quantity").value = 1;
-
-    calculateRow(row.querySelector(".quantity"));
+async function loadProducts() {
+  try {
+    const res = await fetch(API + "/api/products", { headers: authHeaders() });
+    if (!res.ok) throw new Error("Status " + res.status);
+    products = await res.json();
+  } catch (e) {
+    console.error(e);
+    alert("Failed to load products: " + e.message);
+  }
 }
 
-/* ROW CALCULATION */
-
-function calculateRow(element) {
-
-    let row = element.closest("tr");
-
-    let price = Number(row.querySelector(".price").value) || 0;
-    let quantity = Number(row.querySelector(".quantity").value) || 0;
-
-    let amount = price * quantity;
-
-    row.querySelector(".amount").textContent =
-        amount.toFixed(2);
-
-    calculateTotal();
+function productOptions() {
+  return `<option value="">-- Select Product --</option>` +
+    products.map(p =>
+      `<option value="${p.productId}">${p.productName} (Stock: ${p.stockQuantity ?? 0})</option>`
+    ).join("");
 }
 
-/* TOTAL CALCULATION */
+function addRow() {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><select class="pSelect" onchange="onProductChange(this)">${productOptions()}</select></td>
+    <td><input class="pQty" type="number" min="1" value="1" oninput="calc()"></td>
+    <td><input class="pPrice" type="number" min="0" value="0" oninput="calc()"></td>
+    <td class="pAmt">0.00</td>
+    <td><button class="btn-del" onclick="this.closest('tr').remove(); calc();">X</button></td>`;
+  document.getElementById("itemsBody").appendChild(tr);
+  calc();
+}
 
-function calculateTotal() {
+function onProductChange(select) {
+  const tr = select.closest("tr");
+  const p = products.find(x => String(x.productId) === select.value);
+  if (p) tr.querySelector(".pPrice").value = priceOf(p);
+  calc();
+}
 
-    let subtotal = 0;
+function getItems() {
+  return [...document.querySelectorAll("#itemsBody tr")].map(tr => {
+    const sel = tr.querySelector(".pSelect");
+    const p = products.find(x => String(x.productId) === sel.value);
+    return {
+      productId: p ? p.productId : null,
+      productName: p ? p.productName : "",
+      quantity: parseInt(tr.querySelector(".pQty").value) || 0,
+      unitPrice: parseFloat(tr.querySelector(".pPrice").value) || 0
+    };
+  });
+}
 
-    document.querySelectorAll("#productRows tr").forEach(row => {
+function calc() {
+  const rows = document.querySelectorAll("#itemsBody tr");
+  const items = getItems();
+  let sub = 0;
 
-        let price = Number(row.querySelector(".price").value) || 0;
-        let quantity = Number(row.querySelector(".quantity").value) || 0;
+  rows.forEach((tr, i) => {
+    const amt = items[i].quantity * items[i].unitPrice;
+    tr.querySelector(".pAmt").textContent = amt.toFixed(2);
+    sub += amt;
+  });
 
-        subtotal += price * quantity;
+  const disc = parseFloat(document.getElementById("discount").value) || 0;
+  const gstP = parseFloat(document.getElementById("gstPct").value) || 0;
+  const taxable = sub - disc;
+  const gst = taxable * gstP / 100;
 
+  document.getElementById("sub").textContent = sub.toFixed(2);
+  document.getElementById("disc").textContent = disc.toFixed(2);
+  document.getElementById("gst").textContent = gst.toFixed(2);
+  document.getElementById("tot").textContent = (taxable + gst).toFixed(2);
+}
+
+async function saveQuotation() {
+  const name = document.getElementById("custName").value.trim();
+  if (!name) { alert("Please enter the customer name"); return; }
+
+  const items = getItems().filter(i => i.productName);
+  if (items.length === 0) { alert("Please select at least one product"); return; }
+
+  const body = {
+    customerName: name,
+    customerPhone: document.getElementById("custPhone").value.trim(),
+    customerAddress: document.getElementById("custAddr").value.trim(),
+    discountAmount: parseFloat(document.getElementById("discount").value) || 0,
+    gstPercentage: parseFloat(document.getElementById("gstPct").value) || 0,
+    items: items
+  };
+
+  try {
+    const res = await fetch(API + "/quotations", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error("Status " + res.status);
+
+    savedQuotation = await res.json();
+    document.getElementById("qNo").textContent = savedQuotation.quotationNumber;
+    document.getElementById("qBadge").textContent = "Quotation: " + savedQuotation.quotationNumber;
+    document.getElementById("result").style.display = "block";
+    loadSavedList();
+  } catch (e) {
+    console.error(e);
+    alert("Failed to save quotation: " + e.message);
+  }
+}
+
+// VIEW
+function viewQuotation(q) {
+  if (!q) { alert("Please save the quotation first"); return; }
+
+  document.getElementById("vNo").textContent = q.quotationNumber || "";
+  document.getElementById("vDate").textContent = fmtDate(q.quotationDate);
+  document.getElementById("vName").textContent = q.customerName || "";
+  document.getElementById("vPhone").textContent = q.customerPhone || "-";
+  document.getElementById("vAddr").textContent = q.customerAddress || "-";
+
+  document.getElementById("vItems").innerHTML = (q.items || []).map(i => `
+    <tr>
+      <td>${i.productName}</td>
+      <td>${i.quantity}</td>
+      <td>${fmt(i.unitPrice)}</td>
+      <td>${fmt(i.subtotal)}</td>
+    </tr>`).join("");
+
+  document.getElementById("vSub").textContent = fmt(q.subtotal);
+  document.getElementById("vDisc").textContent = fmt(q.discountAmount);
+  document.getElementById("vGstPct").textContent = q.gstPercentage || 0;
+  document.getElementById("vGst").textContent = fmt(q.gstAmount);
+  document.getElementById("vTot").textContent = fmt(q.totalAmount);
+
+  document.getElementById("detailCard").style.display = "block";
+  document.getElementById("detailCard").scrollIntoView({ behavior: "smooth" });
+}
+
+function closeView() {
+  document.getElementById("detailCard").style.display = "none";
+}
+
+// SAVED LIST
+async function loadSavedList() {
+  const status = document.getElementById("listStatus");
+  status.textContent = "Loading...";
+  try {
+    const res = await fetch(API + "/quotations", { headers: authHeaders() });
+    if (!res.ok) throw new Error("Status " + res.status);
+    const list = await res.json();
+
+    const body = document.getElementById("listBody");
+    body.innerHTML = list.slice().reverse().map(q => `
+      <tr>
+        <td>${q.quotationNumber || ""}</td>
+        <td>${fmtDate(q.quotationDate)}</td>
+        <td>${q.customerName || ""}</td>
+        <td>${fmt(q.totalAmount)}</td>
+        <td><button class="btn-view" onclick='viewQuotationById(${q.quotationId})'>View</button></td>
+      </tr>`).join("");
+
+    status.textContent = list.length ? "" : "No quotations saved yet.";
+    window._quotations = list;
+  } catch (e) {
+    console.error(e);
+    status.textContent = "Failed to load quotations: " + e.message;
+  }
+}
+
+function viewQuotationById(id) {
+  const q = (window._quotations || []).find(x => x.quotationId === id);
+  viewQuotation(q);
+}
+
+// WHATSAPP
+function buildMessage(q) {
+  const items = q.items
+    .map(i => `${i.productName} x${i.quantity} = ₹${i.subtotal}`)
+    .join("\n");
+
+  return `Gangaa Aqua Tech
+Quotation: ${q.quotationNumber}
+Customer: ${q.customerName}
+
+${items}
+
+Subtotal: ₹${q.subtotal}
+Discount: ₹${q.discountAmount}
+GST: ₹${q.gstAmount}
+Total: ₹${q.totalAmount}
+
+Thank you!`;
+}
+
+function sendWhatsApp() {
+  if (!savedQuotation) { alert("Please save the quotation first"); return; }
+  const q = savedQuotation;
+  const num = "91" + (q.customerPhone || "").replace(/\D/g, "");
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(buildMessage(q))}`, "_blank");
+}
+
+// SMS
+async function sendSms() {
+  if (!savedQuotation) {
+    alert("Please save the quotation first");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API}/quotations/${savedQuotation.quotationId}/sms`, {
+      method: "POST",
+      headers: authHeaders()
     });
 
-    // Direct discount amount
-    let discountAmount =
-        Number(document.getElementById("discountAmountInput").value) || 0;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
 
-    discountAmount = Math.max(0, Math.min(subtotal, discountAmount));
-
-    // Amount after discount
-    let taxableAmount = subtotal - discountAmount;
-
-    // GST calculation
-    let gstRate = billingType === "GST"
-        ? Number(document.getElementById("gstRate").value) || 0
-        : 0;
-
-    gstRate = Math.max(0, Math.min(100, gstRate));
-
-    let gstAmount = taxableAmount * gstRate / 100;
-
-    let cgst = gstAmount / 2;
-    let sgst = gstAmount / 2;
-
-    let grandTotal = taxableAmount + gstAmount;
-
-    // Display values
-    document.getElementById("subtotal").textContent =
-        subtotal.toFixed(2);
-
-    document.getElementById("discountAmount").textContent =
-        discountAmount.toFixed(2);
-
-    document.getElementById("cgstAmount").textContent =
-        cgst.toFixed(2);
-
-    document.getElementById("sgstAmount").textContent =
-        sgst.toFixed(2);
-
-    document.getElementById("grandTotal").textContent =
-        grandTotal.toFixed(2);
+    alert("SMS sent to " + savedQuotation.customerName);
+  } catch (e) {
+    console.error(e);
+    alert("Failed to send SMS: " + e.message);
+  }
 }
-
-/* REMOVE PRODUCT */
-
-function removeRow(button) {
-
-    if (currentBillSaved) return;
-
-    button.closest("tr").remove();
-
-    updateSerialNumbers();
-
-    if (document.querySelectorAll("#productRows tr").length === 0) {
-
-        document.getElementById("emptyMessage").style.display = "block";
-
-    }
-
-    calculateTotal();
-}
-
-/* SERIAL NUMBERS */
-
-function updateSerialNumbers() {
-
-    document.querySelectorAll("#productRows tr").forEach(
-        (row, index) => {
-
-            row.querySelector(".serial").textContent = index + 1;
-
-        }
-    );
-}
-
-/* SAVE BILL */
-
-async function saveBill() {
-
-    if (currentBillSaved) {
-        alert("This bill is already saved.");
-        return;
-    }
-
-    if (!billingType) {
-        alert("Please select GST Billing or Estimate Billing.");
-        return;
-    }
-
-    const saveButton = document.getElementById("saveButton");
-
-    if (saveButton.dataset.saving === "true") {
-        return;
-    }
-
-    let customer = document.getElementById("customer").value.trim();
-
-    if (!customer) {
-        alert("Please enter customer name.");
-        return;
-    }
-
-    let rows = document.querySelectorAll("#productRows tr");
-
-    if (rows.length === 0) {
-        alert("Please add at least one product.");
-        return;
-    }
-
-    let items = [];
-
-    for (let row of rows) {
-
-        let code = row.dataset.code;
-
-        let product = products.find(p => p.code === code);
-
-        let price = Number(row.querySelector(".price").value);
-        let quantity = Number(row.querySelector(".quantity").value);
-
-        if (!product ||
-            !Number.isFinite(price) ||
-            price <= 0 ||
-            !Number.isInteger(quantity) ||
-            quantity <= 0) {
-
-            alert("Please select valid products, prices and quantities.");
-            return;
-        }
-
-        if (quantity > product.quantity) {
-            alert("Insufficient stock for " + product.name);
-            return;
-        }
-
-        items.push({
-            productId: Number(product.code),
-            productName: product.name,
-            quantity: quantity,
-            unitPrice: price
-        });
-    }
-
-    let gstRate = billingType === "GST"
-        ? Number(document.getElementById("gstRate").value)
-        : 0;
-
-    if (!Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100) {
-        alert("Please enter a valid GST percentage.");
-        return;
-    }
-
-    // DISCOUNT VALIDATION
-
-    let subtotal = items.reduce(
-        (total, item) => total + item.unitPrice * item.quantity, 0
-    );
-
-    let discountAmount =
-        Number(document.getElementById("discountAmountInput").value) || 0;
-
-    if (!Number.isFinite(discountAmount) ||
-        discountAmount < 0 ||
-        discountAmount > subtotal) {
-
-        alert("Please enter a valid discount amount.");
-        return;
-    }
-
-    let discountPercentage = subtotal > 0
-        ? (discountAmount / subtotal) * 100
-        : 0;
-
-    let invoice = {
-
-        customerId: document.getElementById("customerId").value.trim(),
-
-        customerName: customer,
-
-        customerPhone: document.getElementById("phone").value.trim(),
-
-        customerAddress: document.getElementById("address").value.trim(),
-
-        technicianName: document.getElementById("technicianName").value.trim(),
-
-        paymentMode: document.getElementById("paymentMode").value,
-
-        // WARRANTY DETAILS
-        installationDate:
-            document.getElementById("installationDate").value || null,
-
-        warrantyPeriodMonths:
-            document.getElementById("warrantyPeriodMonths").value
-                ? Number(document.getElementById("warrantyPeriodMonths").value)
-                : null,
-
-        billingType: billingType,
-
-        discountPercentage: discountPercentage,
-        discountAmount: discountAmount,
-
-        gstPercentage: gstRate,
-
-        items: items
-
-    };
-
-    saveButton.dataset.saving = "true";
-    saveButton.disabled = true;
-
-    try {
-
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            alert("Please log in first.");
-            window.location.href = "Login.html";
-            return;
-        }
-
-        const response = await fetch(
-            API_BASE + "/invoices",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token
-                },
-                body: JSON.stringify(invoice)
-            }
-        );
-
-        const responseText = await response.text();
-
-        console.log("API Status:", response.status);
-        console.log("API Response:", responseText);
-
-        if (response.status === 401 || response.status === 403) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("role");
-            alert("Your session expired. Please log in again.");
-            window.location.href = "Login.html";
-            return;
-        }
-
-        if (!response.ok) {
-            throw new Error(
-                "HTTP " + response.status + ": " + responseText
-            );
-        }
-
-        const savedInvoice = JSON.parse(responseText);
-
-        currentBillSaved = true;
-
-        currentInvoiceId = savedInvoice.invoiceId;
-
-        document.getElementById("invoiceNo").textContent =
-            "GAT-" + String(savedInvoice.invoiceId).padStart(4, "0");
-
-        alert(
-            billingType + " bill saved successfully! Invoice ID: " +
-            savedInvoice.invoiceId
-        );
-
-    } catch (error) {
-
-        console.error("Invoice Save Error:", error);
-
-        alert("Save Failed: " + error.message);
-
-    } finally {
-
-        saveButton.dataset.saving = "false";
-        saveButton.disabled = false;
-
-    }
-}
-
-/* PRINT BILL */
-
-async function printBill() {
-
-    if (!currentBillSaved || !currentInvoiceId) {
-
-        alert("Please save the bill before printing.");
-        return;
-
-    }
-
-    try {
-
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-            alert("Please log in first.");
-            window.location.href = "Login.html";
-            return;
-        }
-
-        const response = await fetch(
-            API_BASE + "/invoices/download/" + currentInvoiceId,
-            {
-                headers: {
-                    "Authorization": "Bearer " + token
-                }
-            }
-        );
-
-        if (response.status === 401 || response.status === 403) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("role");
-            alert("Your session expired. Please log in again.");
-            window.location.href = "Login.html";
-            return;
-        }
-
-        if (!response.ok) {
-            throw new Error("Unable to generate invoice PDF");
-        }
-
-        const pdfBlob = await response.blob();
-
-        const pdfUrl = URL.createObjectURL(pdfBlob);
-
-        window.open(pdfUrl, "_blank");
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert("Unable to open Backend Invoice PDF.");
-
-    }
-}
-
-/* NEW BILL */
-/* LOGOUT */
 
 function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    window.location.href = "Login.html";
-}
-function newBill() {
-
-    if (!confirm("Start a new bill?")) return;
-
-    currentBillSaved = false;
-    currentInvoiceId = null;
-    billingType = "";
-
-    document.getElementById("customer").value = "";
-    document.getElementById("customerId").value = "";
-    document.getElementById("technicianName").value = "";
-    document.getElementById("phone").value = "";
-    document.getElementById("address").value = "";
-    document.getElementById("installationDate").value = "";
-    document.getElementById("warrantyPeriodMonths").value = "";
-
-    document.getElementById("paymentMode").value = "Cash";
-
-    document.getElementById("gstRate").value = 18;
-    document.getElementById("discountAmountInput").value = 0;
-
-    document.getElementById("productRows").innerHTML = "";
-
-    document.getElementById("emptyMessage").style.display = "block";
-
-    document.getElementById("customerCard")
-        .classList.add("hidden");
-
-    document.getElementById("productCard")
-        .classList.add("hidden");
-
-    document.getElementById("gstFields")
-        .classList.add("hidden");
-
-    document.getElementById("gstOption")
-        .classList.remove("selected");
-
-    document.getElementById("estimateOption")
-        .classList.remove("selected");
-
-    document.getElementById("saveButton").disabled = false;
-
-    setInitialValues();
-
-    calculateTotal();
+  localStorage.removeItem("token");
+  window.location.href = "login.html";
 }
 
-/* ROLE BASED SIDEBAR */
-
-const userRole = localStorage.getItem("role");
-const savedToken = localStorage.getItem("token");
-
-if (!savedToken || !userRole) {
-    window.location.href = "Login.html";
-}
-
-if (userRole === "WORKER") {
-    document.getElementById("adminMenu").style.display = "none";
-    document.getElementById("workerMenu").style.display = "block";
-}
-else if (userRole === "ADMIN") {
-    document.getElementById("adminMenu").style.display = "block";
-    document.getElementById("workerMenu").style.display = "none";
-}
-else {
-    localStorage.clear();
-    window.location.href = "Login.html";
-}
-
-/* INITIALIZE */
-
-setInitialValues();
-calculateTotal();
-
+loadProducts().then(addRow);
+loadSavedList();
 </script>
-
 </body>
 </html>
