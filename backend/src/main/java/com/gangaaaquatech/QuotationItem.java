@@ -1,5 +1,6 @@
 package com.gangaaaquatech.gangaabilling;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -33,6 +34,7 @@ public class QuotationItem {
     public double getSubtotal() { return subtotal; }
     public void setSubtotal(double subtotal) { this.subtotal = subtotal; }
 
+    @JsonIgnore
     public Quotation getQuotation() { return quotation; }
     public void setQuotation(Quotation quotation) { this.quotation = quotation; }
 }
