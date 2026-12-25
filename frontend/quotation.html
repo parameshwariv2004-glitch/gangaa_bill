@@ -189,7 +189,7 @@
           <button class="btn-view" onclick="viewQuotation(savedQuotation)">View</button>
           <button class="btn-pdf" onclick="printQuotation(savedQuotation)">Print</button>
           <button class="btn-wa" onclick="sendWhatsApp()">Send via WhatsApp (Image)</button>
-          <button class="btn-sms" onclick="sendSms()">Send via SMS</button>
+          
         </div>
       </div>
     </div>
@@ -521,16 +521,20 @@ async function loadSavedList() {
   status.textContent = "Loading...";
   try {
     const res = await fetch(API + "/quotations", { headers: authHeaders() });
-    if (!res.ok) throw new Error("Status " + res.status);
-    const list = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || ("Status " + res.status));
 
+    const list = data;
     document.getElementById("listBody").innerHTML = list.slice().reverse().map(q => `
       <tr>
         <td>${q.quotationNumber || ""}</td>
         <td>${fmtDate(q.quotationDate)}</td>
         <td>${q.customerName || ""}</td>
         <td>${fmt(q.totalAmount)}</td>
-        <td><button class="btn-view" onclick="viewQuotationById(${q.quotationId})">View</button></td>
+        <td>
+          <button class="btn-view" onclick="viewQuotationById(${q.quotationId})">View</button>
+          <button class="btn-del" onclick="deleteQuotation(${q.quotationId})">Delete</button>
+        </td>
       </tr>`).join("");
 
     status.textContent = list.length ? "" : "No quotations saved yet.";
@@ -541,6 +545,31 @@ async function loadSavedList() {
   }
 }
 
+async function deleteQuotation(id) {
+  if (!confirm("Indha quotation-ah delete pannalaamaa?")) return;
+
+  try {
+    const res = await fetch(`${API}/quotations/${id}`, {
+      method: "DELETE",
+      headers: authHeaders()
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
+
+    // Delete aana quotation result panel-la irundha adha hide pannum
+    if (savedQuotation && savedQuotation.quotationId === id) {
+      savedQuotation = null;
+      document.getElementById("result").style.display = "none";
+      document.getElementById("detailCard").style.display = "none";
+      document.getElementById("qBadge").textContent = "Quotation: New";
+    }
+
+    loadSavedList();
+  } catch (e) {
+    console.error(e);
+    alert("Delete aagala: " + e.message);
+  }
+}
 function viewQuotationById(id) {
   const q = (window._quotations || []).find(x => x.quotationId === id);
   viewQuotation(q);
