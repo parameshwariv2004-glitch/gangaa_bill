@@ -95,6 +95,16 @@ public class QuotationController {
                     .body(Map.of("message", String.valueOf(e.getMessage())));
         }
     }
+        // DELETE QUOTATION
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteQuotation(@PathVariable Integer id) {
+        if (!quotationRepository.existsById(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Quotation not found"));
+        }
+        quotationRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("message", "Deleted"));
+    }
 
     // Entity -> plain map
     private Map<String, Object> toMap(Quotation q) {
