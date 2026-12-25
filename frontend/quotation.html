@@ -546,7 +546,7 @@ async function loadSavedList() {
 }
 
 async function deleteQuotation(id) {
-  if (!confirm("Indha quotation-ah delete pannalaamaa?")) return;
+  if (!confirm("Are you sure you want to delete this quotation?")) return;
 
   try {
     const res = await fetch(`${API}/quotations/${id}`, {

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipts - Gangaa Aqua Tech</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Times New Roman", Times, serif; background: #f0f5f8; color: #1d2d35; }
+  input, select, button { font-family: "Times New Roman", Times, serif; }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar { width: 230px; background: #103d52; color: #fff; padding: 24px 14px; flex-shrink: 0; }
+  .logo-text { text-align: center; font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 30px; }
+  .nav-item { display: block; padding: 14px 18px; margin-bottom: 8px; border-radius: 6px;
+              color: #fff; text-decoration: none; font-size: 17px; cursor: pointer; }
+  .nav-item:hover { background: #17566f; }
+  .nav-item.active { background: #0a7b93; }
+
+  .main { flex: 1; padding: 24px 32px; min-width: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 30px; color: #0f3b50; }
+  .badge { background: #e3f1f4; color: #0f3b50; padding: 10px 16px; border-radius: 6px; font-weight: 700; }
+
+  .card { background: #fff; border-radius: 10px; padding: 24px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  h2 { margin: 0 0 18px; font-size: 22px; color: #0a8197; padding-bottom: 12px; border-bottom: 1px solid #e3e8ec; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+  label { display: block; font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid #cfd8dc; border-radius: 6px; font-size: 16px; background: #fff; }
+  input:focus, select:focus { outline: none; border-color: #0a8197; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th { text-align: left; padding: 10px; background: #f5f9fb; color: #0f3b50; font-size: 15px; border-bottom: 2px solid #e3e8ec; }
+  td { padding: 8px 10px; border-bottom: 1px solid #eef2f4; vertical-align: middle; font-size: 16px; }
+  td input, td select { min-width: 120px; }
+
+  button { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 700; color: #fff; background: #0a8197; }
+  button:hover { opacity: .92; }
+  .btn-add { background: #2e7d5b; margin-top: 14px; }
+  .btn-del { background: #c0392b; padding: 6px 12px; }
+  .btn-save { font-size: 18px; padding: 12px 28px; }
+  .btn-view { background: #0a8197; padding: 6px 14px; font-size: 15px; }
+  .btn-close { background: #7f8c8d; }
+  .btn-pay { background: #2e7d5b; }
+  .btn-pdf { background: #0f3b50; }
+  .btn-wa { background: #25d366; }
+
+  .totals { margin-top: 20px; text-align: right; font-size: 17px; line-height: 2; }
+  .totals .grand { font-size: 22px; font-weight: 700; color: #0f3b50; }
+  .actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .list-table td, .list-table th { font-size: 15px; }
+  .list-table td button { margin-right: 6px; }
+  .status { font-size: 15px; color: #555; margin-top: 8px; }
+
+  .detail { display: none; }
+  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .info { font-size: 16px; line-height: 1.9; }
+  .pay-status { color: #1e7d32; font-weight: 700; margin-left: 8px; }
+
+  .pay-summary { background: #f5f9fb; border: 1px solid #e3e8ec; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; font-size: 16px; line-height: 1.9; }
+  .pay-summary span { display: inline-block; min-width: 230px; font-weight: 700; }
+  .pay-summary .pay-after { color: #0f3b50; font-size: 18px; font-weight: 700; border-top: 1px dashed #cfd8dc; margin-top: 6px; padding-top: 6px; }
+
+  /* ===== RECEIPT SHEET (print / image) ===== */
+  #receiptArea { display: none; }
+  #receiptArea.capture {
+    display: block; position: fixed; top: 0; left: 0; z-index: 9999; width: 750px;
+  }
+
+  @page { size: A4; margin: 10mm; }
+
+  @media print {
+    .layout { display: none !important; }
+    #receiptArea { display: block !important; position: static !important; width: auto !important; }
+  }
+
+  .sheet { background: #e8f6fa; color: #111; padding: 26px 30px; font-family: "Times New Roman", Times, serif; font-size: 14px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .sheet-logo { width: 95px; height: 95px; object-fit: contain; }
+  .sheet-company { flex: 1; text-align: center; font-size: 26px; font-weight: 700; color: #111; }
+  .sheet-spacer { width: 95px; }
+  .sheet-row { display: flex; justify-content: space-between; margin-top: 18px; gap: 20px; }
+  .sheet-col { line-height: 1.55; }
+  .sheet-col.right { text-align: right; }
+  .sheet-label { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+  .sheet-bold { font-weight: 700; }
+  .sheet-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .sheet-line { border-bottom: 1px solid #888; margin: 14px 0 16px; }
+  .sheet table { width: 100%; border-collapse: collapse; margin-top: 0; }
+  .sheet th { background: #1d5e42; color: #fff; padding: 8px; border: 1px solid #1d5e42; font-size: 14px; text-align: left; }
+  .sheet td { padding: 8px; border: 1px solid #7fa596; font-size: 14px; background: #f7fcfd; color: #111; }
+  .sheet th.r, .sheet td.r { text-align: right; }
+  .sheet th.c, .sheet td.c { text-align: center; }
+  .sheet-sum { width: 360px; margin: 14px 0 0 auto; }
+  .sheet-sum div { display: flex; justify-content: space-between; padding: 3px 0; font-size: 14px; }
+  .sheet-sum .grand { border-top: 1px solid #555; margin-top: 4px; padding-top: 6px; font-size: 16px; font-weight: 700; }
+  .sheet-note { margin-top: 28px; font-size: 13px; }
+
+  @media (max-width: 800px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="logo-text">GANGAA<br>AQUA TECH</div>
+    <a class="nav-item" href="history.html">Create Bill</a>
+    <a class="nav-item" href="quotation.html">Quotation</a>
+    <a class="nav-item active" href="receipts.html">Receipts</a>
+    <a class="nav-item" href="#" onclick="logout()">Logout</a>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Receipts</h1>
+      <div class="badge" id="rBadge">New Receipt</div>
+    </div>
+
+    <!-- CREATE RECEIPT -->
+    <div class="card">
+      <h2>Customer Details</h2>
+      <div class="grid">
+        <div>
+          <label>Customer Name *</label>
+          <input id="custName" placeholder="Enter customer name">
+        </div>
+        <div>
+          <label>Phone Number</label>
+          <input id="custPhone" placeholder="Enter phone number">
+        </div>
+        <div>
+          <label>Customer Address</label>
+          <input id="custAddr" placeholder="Enter address">
+        </div>
+        <div>
+          <label>Receipt Date</label>
+          <input id="rDateInput" type="date" readonly>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Product Details</h2>
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Quantity</th><th>Price ₹</th><th>Amount ₹</th><th></th></tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <button class="btn-add" onclick="addRow()">+ Add Product</button>
+    </div>
+
+    <div class="card">
+      <h2>Charges</h2>
+      <div class="grid">
+        <div>
+          <label>GST % (optional)</label>
+          <input id="gstPct" type="number" min="0" placeholder="Example: 18" oninput="calc()">
+        </div>
+        <div>
+          <label>Discount ₹ (optional)</label>
+          <input id="discount" type="number" min="0" placeholder="Example: 500" oninput="calc()">
+        </div>
+        <div>
+          <label>Advance ₹ (optional)</label>
+          <input id="advance" type="number" min="0" placeholder="Example: 1000" oninput="calc()">
+        </div>
+        <div>
+          <label>Advance Payment Mode</label>
+          <select id="advanceMode">
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Card</option>
+            <option>Bank Transfer</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="totals">
+        Subtotal: ₹<span id="sub">0.00</span><br>
+        Discount: ₹<span id="disc">0.00</span><br>
+        GST: ₹<span id="gst">0.00</span><br>
+        <span class="grand">Total: ₹<span id="tot">0.00</span></span><br>
+        Advance: - ₹<span id="adv">0.00</span><br>
+        <span class="grand">Balance: ₹<span id="bal">0.00</span></span>
+      </div>
+
+      <div class="actions">
+        <button class="btn-save" onclick="saveReceipt()">Save Receipt</button>
+      </div>
+    </div>
+
+    <!-- RECEIPT DETAIL -->
+    <div class="card detail" id="detailCard">
+      <h2>Receipt Details</h2>
+      <div class="detail-head">
+        <div class="info">
+          <strong>Receipt No:</strong> <span id="dNo"></span><br>
+          <strong>Customer:</strong> <span id="dCust"></span><br>
+          <strong>Phone:</strong> <span id="dPhone"></span><br>
+          <strong>Total:</strong> ₹<span id="dTotal"></span><br>
+          <strong>Total Paid:</strong> ₹<span id="dPaid"></span><br>
+          <strong>Balance:</strong> ₹<span id="dBalance"></span>
+          <span class="pay-status" id="dStatus"></span>
+        </div>
+        <button class="btn-close" onclick="closeDetail()">Close</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Quantity</th><th>Rate ₹</th><th>Amount ₹</th></tr>
+        </thead>
+        <tbody id="dItems"></tbody>
+      </table>
+
+      <h2 style="margin-top: 22px;">Add Advance Payment</h2>
+
+      <div class="pay-summary">
+        <div><span>Total Amount:</span> ₹<span id="pTotal">0.00</span></div>
+        <div><span>Advance Paid So Far:</span> ₹<span id="pPaidNow">0.00</span></div>
+        <div class="pay-after"><span>Balance After Advance:</span> ₹<span id="pAfter">0.00</span></div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>Advance Amount ₹ *</label>
+          <input id="payAmount" type="number" min="1" placeholder="Example: 100" oninput="updatePayPreview()">
+        </div>
+        <div>
+          <label>Payment Mode</label>
+          <select id="payMode">
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Card</option>
+            <option>Bank Transfer</option>
+          </select>
+        </div>
+        <div>
+          <label>Note (optional)</label>
+          <input id="payNote" placeholder="Example: Advance on delivery">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-close" onclick="payFullBalance()">Pay Full Balance</button>
+        <button class="btn-pay" onclick="addPayment()">Save Payment</button>
+      </div>
+
+      <h2 style="margin-top: 22px;">Payment History</h2>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Mode</th><th>Note</th><th>Amount ₹</th></tr>
+        </thead>
+        <tbody id="payHistory"></tbody>
+      </table>
+
+      <div class="actions">
+        <button class="btn-pdf" onclick="printReceipt()">Print</button>
+        <button class="btn-wa" onclick="shareReceipt()">Send via WhatsApp (Image)</button>
+        <button class="btn-del" onclick="deleteReceipt(currentReceipt.receiptId)">Delete</button>
+      </div>
+    </div>
+
+    <!-- SAVED RECEIPTS LIST -->
+    <div class="card">
+      <h2>Saved Receipts</h2>
+      <table class="list-table">
+        <thead>
+          <tr><th>Receipt No</th><th>Date</th><th>Customer</th><th>Total ₹</th><th></th></tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+      <div class="status" id="listStatus"></div>
+    </div>
+  </main>
+</div>
+
+<!-- RECEIPT SHEET -->
+<div id="receiptArea">
+  <div class="sheet">
+    <div class="sheet-head">
+      <img class="sheet-logo" src="logo.png" alt="" onerror="this.style.display='none'">
+      <div class="sheet-company">SRI GANGAA AQUA TECH</div>
+      <div class="sheet-spacer"></div>
+    </div>
+
+    <div class="sheet-row">
+      <div class="sheet-col">
+        <div class="sheet-label">Received from</div>
+        <div class="sheet-bold" id="sName"></div>
+        <div id="sPhone"></div>
+      </div>
+      <div class="sheet-col right">
+        <div class="sheet-title">RECEIPT</div>
+        <div>Receipt No: <span id="sNo"></span></div>
+        <div>Date: <span id="sDate"></span></div>
+      </div>
+    </div>
+
+    <div class="sheet-row" style="margin-top: 20px;">
+      <div class="sheet-col">
+        <div class="sheet-label">Prepared by</div>
+        <div class="sheet-bold">Gangaa Aqua Tech</div>
+        <div>79 Nehruji Nagar, Opp. Professional Courier,</div>
+        <div>80 Feet Road, Dindigul.</div>
+        <div>Phone: +91 96595 60006</div>
+        <div>GSTIN: 33BGYPS6696F1ZF</div>
+      </div>
+    </div>
+
+    <div class="sheet-line"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="c" style="width: 40px;">#</th>
+          <th>Model / Product</th>
+          <th class="c" style="width: 60px;">Qty</th>
+          <th class="r" style="width: 110px;">Rate (Rs.)</th>
+          <th class="r" style="width: 130px;">Amount (Rs.)</th>
+        </tr>
+      </thead>
+      <tbody id="sItems"></tbody>
+    </table>
+
+    <div class="sheet-sum">
+      <div><span>Subtotal</span><span id="sSub"></span></div>
+      <div id="sRowDisc"><span>Discount</span><span id="sDisc"></span></div>
+      <div id="sRowGst"><span>GST (<span id="sGstPct"></span>%)</span><span id="sGst"></span></div>
+      <div class="grand"><span>Total Amount</span><span id="sTot"></span></div>
+    </div>
+
+    <div class="sheet-line"></div>
+
+    <div class="sheet-sum" id="sPayments"></div>
+
+    <div class="sheet-sum">
+      <div class="grand"><span>Total Paid</span><span id="sPaid"></span></div>
+      <div class="grand"><span>Balance Remaining</span><span id="sBalance"></span></div>
+    </div>
+
+    <div class="sheet-note">
+      Thank you for your payment. Balance amount to be paid as agreed.
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://gangaa-bill.onrender.com";
+
+const SHOP = {
+  name: "SRI GANGAA AQUA TECH"
+};
+
+let products = [];
+let currentReceipt = null;
+
+document.getElementById("rDateInput").valueAsDate = new Date();
+
+function authHeaders() {
+  const headers = { "Content-Type": "application/json" };
+  const token = localStorage.getItem("token");
+  if (token) headers["Authorization"] = "Bearer " + token;
+  return headers;
+}
+
+function priceOf(p) {
+  return Number(p.productPrice ?? 0);
+}
+
+function fmt(n) {
+  return Number(n || 0).toFixed(2);
+}
+
+function fmtDate(d) {
+  if (!d) return "";
+  const dt = new Date(d);
+  return isNaN(dt) ? d : dt.toLocaleDateString("en-IN");
+}
+
+function logout() {
+  localStorage.removeItem("token");
+  window.location.href = "login.html";
+}
+
+// ===== PRODUCTS / ITEMS (create form) =====
+async function loadProducts() {
+  try {
+    const res = await fetch(API + "/api/products", { headers: authHeaders() });
+    if (!res.ok) throw new Error("Status " + res.status);
+    products = await res.json();
+  } catch (e) {
+    console.error(e);
+    alert("Failed to load products: " + e.message);
+  }
+}
+
+function productOptions() {
+  return `<option value="">-- Select Product --</option>` +
+    products.map(p =>
+      `<option value="${p.productId}">${p.productName} (Stock: ${p.stockQuantity ?? 0})</option>`
+    ).join("");
+}
+
+function addRow() {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><select class="pSelect" onchange="onProductChange(this)">${productOptions()}</select></td>
+    <td><input class="pQty" type="number" min="1" value="1" oninput="calc()"></td>
+    <td><input class="pPrice" type="number" min="0" value="0" oninput="calc()"></td>
+    <td class="pAmt">0.00</td>
+    <td><button class="btn-del" onclick="this.closest('tr').remove(); calc();">X</button></td>`;
+  document.getElementById("itemsBody").appendChild(tr);
+  calc();
+}
+
+function onProductChange(select) {
+  const tr = select.closest("tr");
+  const p = products.find(x => String(x.productId) === select.value);
+  if (p) tr.querySelector(".pPrice").value = priceOf(p);
+  calc();
+}
+
+function getItems() {
+  return [...document.querySelectorAll("#itemsBody tr")].map(tr => {
+    const sel = tr.querySelector(".pSelect");
+    const p = products.find(x => String(x.productId) === sel.value);
+    return {
+      productId: p ? p.productId : null,
+      productName: p ? p.productName : "",
+      quantity: parseInt(tr.querySelector(".pQty").value) || 0,
+      unitPrice: parseFloat(tr.querySelector(".pPrice").value) || 0
+    };
+  });
+}
+
+function calc() {
+  const rows = document.querySelectorAll("#itemsBody tr");
+  const items = getItems();
+  let sub = 0;
+
+  rows.forEach((tr, i) => {
+    const amt = items[i].quantity * items[i].unitPrice;
+    tr.querySelector(".pAmt").textContent = amt.toFixed(2);
+    sub += amt;
+  });
+
+  const disc = parseFloat(document.getElementById("discount").value) || 0;
+  const gstP = parseFloat(document.getElementById("gstPct").value) || 0;
+  const taxable = sub - disc;
+  const gst = taxable * gstP / 100;
+
+  document.getElementById("sub").textContent = sub.toFixed(2);
+  document.getElementById("disc").textContent = disc.toFixed(2);
+  document.getElementById("gst").textContent = gst.toFixed(2);
+  document.getElementById("tot").textContent = (taxable + gst).toFixed(2);
+
+  const advance = parseFloat(document.getElementById("advance").value) || 0;
+  document.getElementById("adv").textContent = advance.toFixed(2);
+  document.getElementById("bal").textContent = Math.max(0, taxable + gst - advance).toFixed(2);
+}
+
+function resetForm() {
+  document.getElementById("custName").value = "";
+  document.getElementById("custPhone").value = "";
+  document.getElementById("custAddr").value = "";
+  document.getElementById("discount").value = "";
+  document.getElementById("gstPct").value = "";
+  document.getElementById("advance").value = "";
+  document.getElementById("advanceMode").selectedIndex = 0;
+  document.getElementById("itemsBody").innerHTML = "";
+  addRow();
+}
+
+// ===== SAVE RECEIPT =====
+async function saveReceipt() {
+  const name = document.getElementById("custName").value.trim();
+  if (!name) { alert("Please enter the customer name"); return; }
+
+  const items = getItems().filter(i => i.productName);
+  if (items.length === 0) { alert("Please select at least one product"); return; }
+
+  const advance = parseFloat(document.getElementById("advance").value) || 0;
+  const advanceMode = document.getElementById("advanceMode").value;
+  calc();
+  const total = Number(document.getElementById("tot").textContent);
+  if (advance < 0 || advance > total) { alert("Advance must be between 0 and the total amount"); return; }
+
+  const body = {
+    customerName: name,
+    customerPhone: document.getElementById("custPhone").value.trim(),
+    customerAddress: document.getElementById("custAddr").value.trim(),
+    discountAmount: parseFloat(document.getElementById("discount").value) || 0,
+    gstPercentage: parseFloat(document.getElementById("gstPct").value) || 0,
+    items: items
+  };
+
+  try {
+    const res = await fetch(API + "/receipts", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
+
+    resetForm();
+
+    // Save the advance as the first payment of this receipt
+    let receipt = data;
+    let advanceError = "";
+    if (advance > 0) {
+      try {
+        const payRes = await fetch(`${API}/receipts/${data.receiptId}/payments`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ amount: advance, paymentMode: advanceMode, note: "Advance" })
+        });
+        const payData = await payRes.json().catch(() => ({}));
+        if (!payRes.ok) throw new Error(payData.message || "Status " + payRes.status);
+        receipt = payData;
+      } catch (e) {
+        console.error(e);
+        advanceError = e.message;
+      }
+    }
+
+    loadList();
+    showDetail(receipt);
+    alert("Receipt saved: " + data.receiptNumber +
+      (advanceError ? "\nAdvance was NOT saved (" + advanceError + "). Add it under Add Advance Payment." : ""));
+  } catch (e) {
+    console.error(e);
+    alert("Failed to save receipt: " + e.message);
+  }
+}
+
+// ===== LIST =====
+async function loadList() {
+  const status = document.getElementById("listStatus");
+  status.textContent = "Loading...";
+  try {
+    const res = await fetch(API + "/receipts", { headers: authHeaders() });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
+
+    const list = data;
+    document.getElementById("listBody").innerHTML = list.slice().reverse().map(r => `
+      <tr>
+        <td>${r.receiptNumber || ""}</td>
+        <td>${fmtDate(r.receiptDate)}</td>
+        <td>${r.customerName || ""}</td>
+        <td>${fmt(r.totalAmount)}</td>
+        <td>
+          <button class="btn-view" onclick="viewReceipt(${r.receiptId})">View</button>
+          <button class="btn-del" onclick="deleteReceipt(${r.receiptId})">Delete</button>
+        </td>
+      </tr>`).join("");
+
+    status.textContent = list.length ? "" : "No receipts saved yet.";
+  } catch (e) {
+    console.error(e);
+    status.textContent = "Failed to load receipts: " + e.message;
+  }
+}
+
+async function viewReceipt(id) {
+  try {
+    const res = await fetch(`${API}/receipts/${id}`, { headers: authHeaders() });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
+    showDetail(data);
+  } catch (e) {
+    console.error(e);
+    alert("Failed to open receipt: " + e.message);
+  }
+}
+
+// ===== DETAIL =====
+function showDetail(r) {
+  currentReceipt = r;
+  const balance = Math.max(0, Number(r.balance || 0));
+
+  document.getElementById("rBadge").textContent = "Receipt: " + (r.receiptNumber || "");
+  document.getElementById("dNo").textContent = r.receiptNumber || "";
+  document.getElementById("dCust").textContent = r.customerName || "";
+  document.getElementById("dPhone").textContent = r.customerPhone || "-";
+  document.getElementById("dTotal").textContent = fmt(r.totalAmount);
+  document.getElementById("dPaid").textContent = fmt(r.totalPaid);
+  document.getElementById("dBalance").textContent = fmt(balance);
+  document.getElementById("dStatus").textContent = balance <= 0 ? "Paid in full" : "";
+
+  document.getElementById("dItems").innerHTML = (r.items || []).map(i => `
+    <tr>
+      <td>${i.productName}</td>
+      <td>${i.quantity}</td>
+      <td>${fmt(i.unitPrice)}</td>
+      <td>${fmt(i.subtotal)}</td>
+    </tr>`).join("");
+
+  const payments = r.payments || [];
+  document.getElementById("payHistory").innerHTML = payments.length
+    ? payments.map(p => `
+        <tr>
+          <td>${fmtDate(p.paidOn)}</td>
+          <td>${p.paymentMode || ""}</td>
+          <td>${p.note || ""}</td>
+          <td>${fmt(p.amount)}</td>
+        </tr>`).join("")
+    : `<tr><td colspan="4">No payments yet.</td></tr>`;
+
+  document.getElementById("detailCard").style.display = "block";
+  document.getElementById("detailCard").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("payAmount").value = "";
+  updatePayPreview();
+}
+
+function closeDetail() {
+  currentReceipt = null;
+  document.getElementById("detailCard").style.display = "none";
+  document.getElementById("rBadge").textContent = "New Receipt";
+}
+
+// ===== ADVANCE PREVIEW (live, not saved until Save Payment) =====
+function updatePayPreview() {
+  const total = Number(currentReceipt ? currentReceipt.totalAmount : 0);
+  const paid = Number(currentReceipt ? currentReceipt.totalPaid : 0);
+  const entered = parseFloat(document.getElementById("payAmount").value) || 0;
+  const after = Math.max(0, total - paid - entered);
+
+  document.getElementById("pTotal").textContent = fmt(total);
+  document.getElementById("pPaidNow").textContent = fmt(paid);
+  document.getElementById("pAfter").textContent = fmt(after);
+
+  // Receipt Details card balance also updates live
+  if (currentReceipt) {
+    document.getElementById("dBalance").textContent = fmt(after);
+  }
+}
+
+function payFullBalance() {
+  if (!currentReceipt) return;
+  const balance = Math.max(0, Number(currentReceipt.balance || 0));
+  document.getElementById("payAmount").value = balance > 0 ? balance.toFixed(2) : "";
+  updatePayPreview();
+}
+
+// ===== ADD PAYMENT (saved to database) =====
+async function addPayment() {
+  if (!currentReceipt) return;
+
+  const amount = parseFloat(document.getElementById("payAmount").value);
+  if (!amount || amount <= 0) { alert("Please enter an advance amount"); return; }
+
+  const balance = Math.max(0, Number(currentReceipt.balance || 0));
+  if (amount > balance && !confirm("This payment is more than the balance. Do you want to continue?")) return;
+
+  const body = {
+    amount: amount,
+    paymentMode: document.getElementById("payMode").value,
+    note: document.getElementById("payNote").value.trim()
+  };
+
+  try {
+    const res = await fetch(`${API}/receipts/${currentReceipt.receiptId}/payments`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
+
+    document.getElementById("payNote").value = "";
+    showDetail(data);
+    alert("Payment saved");
+  } catch (e) {
+    console.error(e);
+    alert("Failed to save payment: " + e.message);
+  }
+}
+
+// ===== DELETE =====
+async function deleteReceipt(id) {
+  if (!confirm("Are you sure you want to delete this receipt?")) return;
+
+  try {
+    const res = await fetch(`${API}/receipts/${id}`, {
+      method: "DELETE",
+      headers: authHeaders()
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
+
+    if (currentReceipt && currentReceipt.receiptId === id) closeDetail();
+    loadList();
+  } catch (e) {
+    console.error(e);
+    alert("Failed to delete receipt: " + e.message);
+  }
+}
+
+// ===== SHEET (print / image) =====
+function fillSheet(r) {
+  const discount = Number(r.discountAmount || 0);
+  const gstAmt = Number(r.gstAmount || 0);
+  const gstPct = Number(r.gstPercentage || 0);
+  const balance = Math.max(0, Number(r.balance || 0));
+
+  document.getElementById("sName").textContent = r.customerName || "";
+  document.getElementById("sPhone").textContent = r.customerPhone ? "Phone: " + r.customerPhone : "";
+  document.getElementById("sNo").textContent = r.receiptNumber || "";
+  document.getElementById("sDate").textContent = fmtDate(r.receiptDate);
+
+  document.getElementById("sItems").innerHTML = (r.items || []).map((i, idx) => `
+    <tr>
+      <td class="c">${idx + 1}</td>
+      <td>${i.productName}</td>
+      <td class="c">${i.quantity}</td>
+      <td class="r">${fmt(i.unitPrice)}</td>
+      <td class="r">${fmt(i.subtotal)}</td>
+    </tr>`).join("");
+
+  document.getElementById("sRowDisc").style.display = discount > 0 ? "flex" : "none";
+  document.getElementById("sRowGst").style.display = gstAmt > 0 ? "flex" : "none";
+
+  document.getElementById("sSub").textContent = "Rs. " + fmt(r.subtotal);
+  document.getElementById("sDisc").textContent = "Rs. -" + fmt(discount);
+  document.getElementById("sGstPct").textContent = gstPct;
+  document.getElementById("sGst").textContent = "Rs. " + fmt(gstAmt);
+  document.getElementById("sTot").textContent = "Rs. " + fmt(r.totalAmount);
+
+  document.getElementById("sPayments").innerHTML = (r.payments || []).map(p => `
+    <div><span>Advance Paid (${fmtDate(p.paidOn)}${p.paymentMode ? " - " + p.paymentMode : ""})</span><span>Rs. ${fmt(p.amount)}</span></div>`).join("");
+
+  document.getElementById("sPaid").textContent = "Rs. " + fmt(r.totalPaid);
+  document.getElementById("sBalance").textContent = "Rs. " + fmt(balance);
+}
+
+function printReceipt() {
+  if (!currentReceipt) { alert("Please open a receipt first"); return; }
+  fillSheet(currentReceipt);
+  window.print();
+}
+
+async function shareReceipt() {
+  if (!currentReceipt) { alert("Please open a receipt first"); return; }
+  const r = currentReceipt;
+  const el = document.getElementById("receiptArea");
+
+  try {
+    fillSheet(r);
+    el.classList.add("capture");
+    let blob;
+    try {
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+      blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    } finally {
+      el.classList.remove("capture");
+    }
+
+    const fileName = (r.receiptNumber || "receipt") + ".png";
+    const file = new File([blob], fileName, { type: "image/png" });
+    const text = buildMessage(r);
+
+    // Mobile: WhatsApp share sheet with image attached
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], text: text });
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
+    }
+
+    // Desktop: download image and open WhatsApp Web with the message
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    a.click();
+
+    const num = "91" + (r.customerPhone || "").replace(/\D/g, "");
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank");
+    alert("Image downloaded. Please attach it in WhatsApp and send.");
+  } catch (e) {
+    console.error(e);
+    alert("Failed to create image: " + e.message);
+  }
+}
+
+function buildMessage(r) {
+  const balance = Math.max(0, Number(r.balance || 0));
+  return `Dear ${r.customerName},
+
+Payment receipt ${r.receiptNumber} from *${SHOP.name}*.
+
+Total: *Rs. ${fmt(r.totalAmount)}*
+Paid: *Rs. ${fmt(r.totalPaid)}*
+Balance: *Rs. ${fmt(balance)}*
+
+Thank you!`;
+}
+
+// ===== INIT =====
+loadProducts().then(addRow);
+loadList();
+</script>
+</body>
+</html>
