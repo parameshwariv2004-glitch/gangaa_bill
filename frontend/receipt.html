@@ -11,11 +11,9 @@
   input, select, button { font-family: "Times New Roman", Times, serif; }
 
   .layout { display: flex; min-height: 100vh; }
-
   .sidebar { width: 230px; background: #103d52; color: #fff; padding: 24px 14px; flex-shrink: 0; }
   .logo-text { text-align: center; font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 30px; }
-  .nav-item { display: block; padding: 14px 18px; margin-bottom: 8px; border-radius: 6px;
-              color: #fff; text-decoration: none; font-size: 17px; cursor: pointer; }
+  .nav-item { display: block; padding: 14px 18px; margin-bottom: 8px; border-radius: 6px; color: #fff; text-decoration: none; font-size: 17px; cursor: pointer; }
   .nav-item:hover { background: #17566f; }
   .nav-item.active { background: #0a7b93; }
 
@@ -43,8 +41,8 @@
   .btn-del { background: #c0392b; padding: 6px 12px; font-size: 15px; }
   .btn-edit { background: #b7791f; padding: 6px 12px; font-size: 15px; }
   .btn-view { background: #0a8197; padding: 6px 12px; font-size: 15px; }
-  .btn-wa { background: #25d366; }
   .btn-wa-sm { background: #25d366; padding: 6px 12px; font-size: 15px; }
+  .btn-wa { background: #25d366; }
   .btn-save { font-size: 18px; padding: 12px 28px; }
   .btn-cancel { background: #7f8c8d; }
   .btn-close { background: #7f8c8d; }
@@ -67,17 +65,14 @@
   .pay-summary span { display: inline-block; min-width: 230px; font-weight: 700; }
   .pay-summary .pay-after { color: #0f3b50; font-size: 18px; font-weight: 700; border-top: 1px dashed #cfd8dc; margin-top: 6px; padding-top: 6px; }
 
-  /* ===== RECEIPT SHEET (print / image) ===== */
+  /* RECEIPT SHEET (print / image) */
   #receiptArea { display: none; }
   #receiptArea.capture { display: block; position: fixed; top: 0; left: 0; z-index: 9999; width: 750px; }
-
   @page { size: A4; margin: 10mm; }
-
   @media print {
     .layout { display: none !important; }
     #receiptArea { display: block !important; position: static !important; width: auto !important; }
   }
-
   .sheet { background: #e8f6fa; color: #111; padding: 26px 30px; font-family: "Times New Roman", Times, serif; font-size: 14px; }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
   .sheet-logo { width: 95px; height: 95px; object-fit: contain; }
@@ -124,7 +119,7 @@
       <div class="badge" id="rBadge">New Receipt</div>
     </div>
 
-    <!-- CUSTOMER + PRODUCT ENTRY -->
+    <!-- CUSTOMER DETAILS -->
     <div class="card">
       <h2 id="formTitle">Customer Details</h2>
       <div class="grid">
@@ -140,17 +135,16 @@
           <label>Customer Address</label>
           <input id="custAddr" placeholder="Enter address">
         </div>
-        
         <div>
           <label>Receipt Date</label>
           <input id="rDateInput" type="date" readonly>
         </div>
-        
       </div>
     </div>
 
+    <!-- PRODUCTS -->
     <div class="card">
-      <h2>Product Details (optional)</h2>
+      <h2>Product Details</h2>
       <table>
         <thead>
           <tr><th>Product</th><th>Quantity</th><th>Price ₹</th><th>Amount ₹</th><th></th></tr>
@@ -160,6 +154,7 @@
       <button class="btn-add" onclick="addRow()">+ Add Product</button>
     </div>
 
+    <!-- CHARGES -->
     <div class="card">
       <h2>Charges and Total</h2>
       <div class="grid">
@@ -172,7 +167,6 @@
           <input id="discount" type="number" min="0" placeholder="Example: 500" oninput="calc()">
         </div>
       </div>
-
       <div class="totals">
         Subtotal: ₹<span id="sub">0.00</span><br>
         Discount: ₹<span id="disc">0.00</span><br>
@@ -181,7 +175,7 @@
       </div>
     </div>
 
-    <!-- ADVANCE PAID NOW (hidden while editing) -->
+    <!-- PAYMENT AT BILLING (hidden while editing) -->
     <div class="card" id="payCard">
       <h2>Payment</h2>
       <div class="pay-summary">
@@ -218,7 +212,6 @@
           <strong>Receipt No:</strong> <span id="dNo"></span><br>
           <strong>Customer:</strong> <span id="dCust"></span><br>
           <strong>Phone:</strong> <span id="dPhone"></span><br>
-          <strong>Machine:</strong> <span id="dMachine"></span><br>
           <strong>Total:</strong> ₹<span id="dTotal"></span><br>
           <strong>Total Paid:</strong> ₹<span id="dPaid"></span><br>
           <strong>Balance:</strong> ₹<span id="dBalance"></span>
@@ -285,7 +278,7 @@
       <input id="listSearch" placeholder="Search by customer name or phone..." oninput="renderList()" style="margin-bottom: 14px;">
       <table class="list-table">
         <thead>
-          <tr><th>Receipt No</th><th>Date</th><th>Customer</th><th>Machine</th><th>Total ₹</th><th>Balance ₹</th><th></th></tr>
+          <tr><th>Receipt No</th><th>Date</th><th>Customer</th><th>Total ₹</th><th>Balance ₹</th><th></th></tr>
         </thead>
         <tbody id="listBody"></tbody>
       </table>
@@ -308,7 +301,6 @@
         <div class="sheet-label">Received from</div>
         <div class="sheet-bold" id="sName"></div>
         <div id="sPhone"></div>
-        <div id="sMachine"></div>
       </div>
       <div class="sheet-col right">
         <div class="sheet-title">RECEIPT</div>
@@ -383,7 +375,6 @@ function authHeaders() {
   if (token) headers["Authorization"] = "Bearer " + token;
   return headers;
 }
-
 function priceOf(p) { return Number(p.productPrice ?? 0); }
 function fmt(n) { return Number(n || 0).toFixed(2); }
 function fmtDate(d) {
@@ -396,7 +387,7 @@ function logout() {
   window.location.href = "login.html";
 }
 
-// ===== PRODUCTS / ITEMS =====
+// ===== PRODUCTS =====
 async function loadProducts() {
   try {
     const res = await fetch(API + "/api/products", { headers: authHeaders() });
@@ -447,7 +438,7 @@ function getItems() {
   }).filter(i => i.productName);
 }
 
-// Recalculates everything on screen: amounts, total, remaining balance
+// Recalculates amounts, totals and remaining balance
 function calc() {
   let sub = 0;
   document.querySelectorAll("#itemsBody tr").forEach(tr => {
@@ -459,17 +450,11 @@ function calc() {
     sub += amt;
   });
 
-  let disc = 0, gst = 0, tot = 0;
-  if (getItems().length > 0) {
-    disc = parseFloat(document.getElementById("discount").value) || 0;
-    const gstP = parseFloat(document.getElementById("gstPct").value) || 0;
-    const taxable = sub - disc;
-    gst = taxable * gstP / 100;
-    tot = taxable + gst;
-  } else {
-    sub = parseFloat(document.getElementById("balanceAmt").value) || 0;
-    tot = sub;
-  }
+  const disc = parseFloat(document.getElementById("discount").value) || 0;
+  const gstP = parseFloat(document.getElementById("gstPct").value) || 0;
+  const taxable = sub - disc;
+  const gst = taxable * gstP / 100;
+  const tot = taxable + gst;
 
   document.getElementById("sub").textContent = fmt(sub);
   document.getElementById("disc").textContent = fmt(disc);
@@ -481,7 +466,6 @@ function calc() {
   updateRemain();
 }
 
-// Remaining balance = total - advance paid now (live)
 function updateRemain() {
   const adv = parseFloat(document.getElementById("advNow").value) || 0;
   document.getElementById("remainNow").textContent = fmt(Math.max(0, lastTotal - adv));
@@ -497,7 +481,7 @@ function setEditMode(id) {
 }
 
 function resetForm() {
-  ["custName", "custPhone", "custAddr", "machineModel", "balanceAmt", "discount", "gstPct", "advNow"]
+  ["custName", "custPhone", "custAddr", "discount", "gstPct", "advNow"]
     .forEach(id => document.getElementById(id).value = "");
   document.getElementById("advMode").value = "Cash";
   document.getElementById("itemsBody").innerHTML = "";
@@ -511,12 +495,7 @@ async function saveReceipt() {
   if (!name) { alert("Please enter the customer name"); return; }
 
   const items = getItems();
-  const balanceAmt = parseFloat(document.getElementById("balanceAmt").value) || 0;
-
-  if (items.length === 0 && balanceAmt <= 0) {
-    alert("Please select a product, or enter the balance amount");
-    return;
-  }
+  if (items.length === 0) { alert("Please select at least one product"); return; }
 
   const advance = editingId ? 0 : (parseFloat(document.getElementById("advNow").value) || 0);
   if (advance < 0) { alert("Advance cannot be negative"); return; }
@@ -526,10 +505,9 @@ async function saveReceipt() {
     customerName: name,
     customerPhone: document.getElementById("custPhone").value.trim(),
     customerAddress: document.getElementById("custAddr").value.trim(),
-    machineModel: document.getElementById("machineModel").value.trim(),
     discountAmount: parseFloat(document.getElementById("discount").value) || 0,
     gstPercentage: parseFloat(document.getElementById("gstPct").value) || 0,
-    totalAmount: items.length === 0 ? balanceAmt : 0,
+    totalAmount: 0,
     items: items
   };
 
@@ -572,7 +550,7 @@ async function saveReceipt() {
   }
 }
 
-// ===== EDIT (loads receipt into the form) =====
+// ===== EDIT =====
 async function editReceipt(id) {
   try {
     const res = await fetch(`${API}/receipts/${id}`, { headers: authHeaders() });
@@ -583,24 +561,18 @@ async function editReceipt(id) {
     document.getElementById("custName").value = data.customerName || "";
     document.getElementById("custPhone").value = data.customerPhone || "";
     document.getElementById("custAddr").value = data.customerAddress || "";
-    document.getElementById("machineModel").value = data.machineModel || "";
+    document.getElementById("discount").value = data.discountAmount || "";
+    document.getElementById("gstPct").value = data.gstPercentage || "";
 
     document.getElementById("itemsBody").innerHTML = "";
-    const items = data.items || [];
-    if (items.length) {
-      document.getElementById("discount").value = data.discountAmount || "";
-      document.getElementById("gstPct").value = data.gstPercentage || "";
-      items.forEach(i => {
-        addRow();
-        const tr = document.getElementById("itemsBody").lastElementChild;
-        tr.querySelector(".pSelect").value = String(i.productId ?? "");
-        tr.querySelector(".pQty").value = i.quantity;
-        tr.querySelector(".pPrice").value = i.unitPrice;
-      });
-    } else {
-      document.getElementById("balanceAmt").value = data.totalAmount || "";
+    (data.items || []).forEach(i => {
       addRow();
-    }
+      const tr = document.getElementById("itemsBody").lastElementChild;
+      tr.querySelector(".pSelect").value = String(i.productId ?? "");
+      tr.querySelector(".pQty").value = i.quantity;
+      tr.querySelector(".pPrice").value = i.unitPrice;
+    });
+    if (!(data.items || []).length) addRow();
 
     setEditMode(id);
     calc();
@@ -611,7 +583,7 @@ async function editReceipt(id) {
   }
 }
 
-// ===== LIST (search + balance + buttons) =====
+// ===== LIST =====
 async function loadList() {
   const status = document.getElementById("listStatus");
   status.textContent = "Loading...";
@@ -640,7 +612,6 @@ function renderList() {
       <td>${r.receiptNumber || ""}</td>
       <td>${fmtDate(r.receiptDate)}</td>
       <td>${r.customerName || ""}</td>
-      <td>${r.machineModel || "-"}</td>
       <td>${fmt(r.totalAmount)}</td>
       <td>${fmt(Math.max(0, Number(r.balance || 0)))}</td>
       <td>
@@ -693,7 +664,6 @@ function showDetail(r) {
   document.getElementById("dNo").textContent = r.receiptNumber || "";
   document.getElementById("dCust").textContent = r.customerName || "";
   document.getElementById("dPhone").textContent = r.customerPhone || "-";
-  document.getElementById("dMachine").textContent = r.machineModel || "-";
   document.getElementById("dTotal").textContent = fmt(r.totalAmount);
   document.getElementById("dPaid").textContent = fmt(r.totalPaid);
   document.getElementById("dBalance").textContent = fmt(balance);
@@ -705,7 +675,7 @@ function showDetail(r) {
       <td>${i.quantity}</td>
       <td>${fmt(i.unitPrice)}</td>
       <td>${fmt(i.subtotal)}</td>
-    </tr>`).join("") || `<tr><td colspan="4">Balance amount only (no product)</td></tr>`;
+    </tr>`).join("");
 
   const payments = r.payments || [];
   document.getElementById("payHistory").innerHTML = payments.length
@@ -808,7 +778,6 @@ function fillSheet(r) {
 
   document.getElementById("sName").textContent = r.customerName || "";
   document.getElementById("sPhone").textContent = r.customerPhone ? "Phone: " + r.customerPhone : "";
-  document.getElementById("sMachine").textContent = r.machineModel ? "Machine: " + r.machineModel : "";
   document.getElementById("sNo").textContent = r.receiptNumber || "";
   document.getElementById("sDate").textContent = fmtDate(r.receiptDate);
 
@@ -819,7 +788,7 @@ function fillSheet(r) {
       <td class="c">${i.quantity}</td>
       <td class="r">${fmt(i.unitPrice)}</td>
       <td class="r">${fmt(i.subtotal)}</td>
-    </tr>`).join("") || `<tr><td colspan="5">Balance amount only</td></tr>`;
+    </tr>`).join("");
 
   document.getElementById("sRowDisc").style.display = discount > 0 ? "flex" : "none";
   document.getElementById("sRowGst").style.display = gstAmt > 0 ? "flex" : "none";
