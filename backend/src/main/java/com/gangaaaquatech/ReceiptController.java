@@ -27,7 +27,6 @@ public class ReceiptController {
 
     // CREATE RECEIPT
     @PostMapping
-    @Transactional
     public ResponseEntity<?> create(@RequestBody Receipt r) {
         try {
             Receipt saved = receiptService.createReceipt(r);
@@ -35,12 +34,17 @@ public class ReceiptController {
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("message", String.valueOf(e.getMessage())));
+        } catch (Exception e) {
+            e.printStackTrace();
+            Throwable root = e;
+            while (root.getCause() != null) root = root.getCause();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", root.getClass().getSimpleName() + ": " + String.valueOf(root.getMessage())));
         }
     }
 
-    // UPDATE RECEIPT (details, products, discount, GST, balance; payments stay)
+    // UPDATE RECEIPT (details, products, discount, GST; payments stay)
     @PutMapping("/{id}")
-    @Transactional
     public ResponseEntity<?> update(@PathVariable Integer id, @RequestBody Receipt r) {
         try {
             receiptService.updateReceipt(id, r);
@@ -130,7 +134,6 @@ public class ReceiptController {
     }
 
     // Shared: receipt JSON with items, payments, totals and balance
-    @Transactional(readOnly = true)
     public ResponseEntity<?> getOneInternal(Integer id) {
         Receipt r = receiptRepository.findById(id).orElse(null);
         if (r == null) {
