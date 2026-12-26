@@ -53,7 +53,7 @@
   .actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
   .list-table td, .list-table th { font-size: 15px; }
   .list-table td button { margin-right: 6px; }
-  .status { font-size: 15px; color: #555; margin-top: 8px; }
+  .status { font-size: 15px; color: #555; margin-top: 8px; font-weight: 700; }
 
   .detail { display: none; }
   .detail-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
@@ -140,14 +140,22 @@
           <input id="custAddr" placeholder="Enter address">
         </div>
         <div>
+          <label>Machine Model</label>
+          <input id="machineModel" placeholder="Example: Spun 10 inch">
+        </div>
+        <div>
           <label>Receipt Date</label>
           <input id="rDateInput" type="date" readonly>
+        </div>
+        <div>
+          <label>Balance Amount ₹ (only if no product)</label>
+          <input id="balanceAmt" type="number" min="0" placeholder="Example: 5000">
         </div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Product Details</h2>
+      <h2>Product Details (optional)</h2>
       <table>
         <thead>
           <tr><th>Product</th><th>Quantity</th><th>Price ₹</th><th>Amount ₹</th><th></th></tr>
@@ -168,28 +176,13 @@
           <label>Discount ₹ (optional)</label>
           <input id="discount" type="number" min="0" placeholder="Example: 500" oninput="calc()">
         </div>
-        <div>
-          <label>Advance ₹ (optional)</label>
-          <input id="advance" type="number" min="0" placeholder="Example: 1000" oninput="calc()">
-        </div>
-        <div>
-          <label>Advance Payment Mode</label>
-          <select id="advanceMode">
-            <option>Cash</option>
-            <option>UPI</option>
-            <option>Card</option>
-            <option>Bank Transfer</option>
-          </select>
-        </div>
       </div>
 
       <div class="totals">
         Subtotal: ₹<span id="sub">0.00</span><br>
         Discount: ₹<span id="disc">0.00</span><br>
         GST: ₹<span id="gst">0.00</span><br>
-        <span class="grand">Total: ₹<span id="tot">0.00</span></span><br>
-        Advance: - ₹<span id="adv">0.00</span><br>
-        <span class="grand">Balance: ₹<span id="bal">0.00</span></span>
+        <span class="grand">Total: ₹<span id="tot">0.00</span></span>
       </div>
 
       <div class="actions">
@@ -205,6 +198,7 @@
           <strong>Receipt No:</strong> <span id="dNo"></span><br>
           <strong>Customer:</strong> <span id="dCust"></span><br>
           <strong>Phone:</strong> <span id="dPhone"></span><br>
+          <strong>Machine:</strong> <span id="dMachine"></span><br>
           <strong>Total:</strong> ₹<span id="dTotal"></span><br>
           <strong>Total Paid:</strong> ₹<span id="dPaid"></span><br>
           <strong>Balance:</strong> ₹<span id="dBalance"></span>
@@ -270,9 +264,10 @@
     <!-- SAVED RECEIPTS LIST -->
     <div class="card">
       <h2>Saved Receipts</h2>
+      <input id="listSearch" placeholder="Search by customer name or phone..." oninput="renderList()" style="margin-bottom: 14px;">
       <table class="list-table">
         <thead>
-          <tr><th>Receipt No</th><th>Date</th><th>Customer</th><th>Total ₹</th><th></th></tr>
+          <tr><th>Receipt No</th><th>Date</th><th>Customer</th><th>Machine</th><th>Total ₹</th><th>Balance ₹</th><th></th></tr>
         </thead>
         <tbody id="listBody"></tbody>
       </table>
@@ -295,6 +290,7 @@
         <div class="sheet-label">Received from</div>
         <div class="sheet-bold" id="sName"></div>
         <div id="sPhone"></div>
+        <div id="sMachine"></div>
       </div>
       <div class="sheet-col right">
         <div class="sheet-title">RECEIPT</div>
@@ -359,6 +355,7 @@ const SHOP = {
 };
 
 let products = [];
+let allReceipts = [];
 let currentReceipt = null;
 
 document.getElementById("rDateInput").valueAsDate = new Date();
@@ -389,7 +386,7 @@ function logout() {
   window.location.href = "login.html";
 }
 
-// ===== PRODUCTS / ITEMS (create form) =====
+// ===== PRODUCTS / ITEMS =====
 async function loadProducts() {
   try {
     const res = await fetch(API + "/api/products", { headers: authHeaders() });
@@ -437,7 +434,7 @@ function getItems() {
       quantity: parseInt(tr.querySelector(".pQty").value) || 0,
       unitPrice: parseFloat(tr.querySelector(".pPrice").value) || 0
     };
-  });
+  }).filter(i => i.productName);
 }
 
 function calc() {
@@ -446,7 +443,7 @@ function calc() {
   let sub = 0;
 
   rows.forEach((tr, i) => {
-    const amt = items[i].quantity * items[i].unitPrice;
+    const amt = items[i] ? items[i].quantity * items[i].unitPrice : 0;
     tr.querySelector(".pAmt").textContent = amt.toFixed(2);
     sub += amt;
   });
@@ -460,20 +457,16 @@ function calc() {
   document.getElementById("disc").textContent = disc.toFixed(2);
   document.getElementById("gst").textContent = gst.toFixed(2);
   document.getElementById("tot").textContent = (taxable + gst).toFixed(2);
-
-  const advance = parseFloat(document.getElementById("advance").value) || 0;
-  document.getElementById("adv").textContent = advance.toFixed(2);
-  document.getElementById("bal").textContent = Math.max(0, taxable + gst - advance).toFixed(2);
 }
 
 function resetForm() {
   document.getElementById("custName").value = "";
   document.getElementById("custPhone").value = "";
   document.getElementById("custAddr").value = "";
+  document.getElementById("machineModel").value = "";
+  document.getElementById("balanceAmt").value = "";
   document.getElementById("discount").value = "";
   document.getElementById("gstPct").value = "";
-  document.getElementById("advance").value = "";
-  document.getElementById("advanceMode").selectedIndex = 0;
   document.getElementById("itemsBody").innerHTML = "";
   addRow();
 }
@@ -483,21 +476,22 @@ async function saveReceipt() {
   const name = document.getElementById("custName").value.trim();
   if (!name) { alert("Please enter the customer name"); return; }
 
-  const items = getItems().filter(i => i.productName);
-  if (items.length === 0) { alert("Please select at least one product"); return; }
+  const items = getItems();
+  const balanceAmt = parseFloat(document.getElementById("balanceAmt").value) || 0;
 
-  const advance = parseFloat(document.getElementById("advance").value) || 0;
-  const advanceMode = document.getElementById("advanceMode").value;
-  calc();
-  const total = Number(document.getElementById("tot").textContent);
-  if (advance < 0 || advance > total) { alert("Advance must be between 0 and the total amount"); return; }
+  if (items.length === 0 && balanceAmt <= 0) {
+    alert("Please select a product, or enter the balance amount");
+    return;
+  }
 
   const body = {
     customerName: name,
     customerPhone: document.getElementById("custPhone").value.trim(),
     customerAddress: document.getElementById("custAddr").value.trim(),
+    machineModel: document.getElementById("machineModel").value.trim(),
     discountAmount: parseFloat(document.getElementById("discount").value) || 0,
     gstPercentage: parseFloat(document.getElementById("gstPct").value) || 0,
+    totalAmount: items.length === 0 ? balanceAmt : 0,
     items: items
   };
 
@@ -511,37 +505,16 @@ async function saveReceipt() {
     if (!res.ok) throw new Error(data.message || "Status " + res.status);
 
     resetForm();
-
-    // Save the advance as the first payment of this receipt
-    let receipt = data;
-    let advanceError = "";
-    if (advance > 0) {
-      try {
-        const payRes = await fetch(`${API}/receipts/${data.receiptId}/payments`, {
-          method: "POST",
-          headers: authHeaders(),
-          body: JSON.stringify({ amount: advance, paymentMode: advanceMode, note: "Advance" })
-        });
-        const payData = await payRes.json().catch(() => ({}));
-        if (!payRes.ok) throw new Error(payData.message || "Status " + payRes.status);
-        receipt = payData;
-      } catch (e) {
-        console.error(e);
-        advanceError = e.message;
-      }
-    }
-
     loadList();
-    showDetail(receipt);
-    alert("Receipt saved: " + data.receiptNumber +
-      (advanceError ? "\nAdvance was NOT saved (" + advanceError + "). Add it under Add Advance Payment." : ""));
+    showDetail(data);
+    alert("Receipt saved: " + data.receiptNumber);
   } catch (e) {
     console.error(e);
     alert("Failed to save receipt: " + e.message);
   }
 }
 
-// ===== LIST =====
+// ===== LIST (search + balance) =====
 async function loadList() {
   const status = document.getElementById("listStatus");
   status.textContent = "Loading...";
@@ -549,24 +522,43 @@ async function loadList() {
     const res = await fetch(API + "/receipts", { headers: authHeaders() });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.message || "Status " + res.status);
-
-    const list = data;
-    document.getElementById("listBody").innerHTML = list.slice().reverse().map(r => `
-      <tr>
-        <td>${r.receiptNumber || ""}</td>
-        <td>${fmtDate(r.receiptDate)}</td>
-        <td>${r.customerName || ""}</td>
-        <td>${fmt(r.totalAmount)}</td>
-        <td>
-          <button class="btn-view" onclick="viewReceipt(${r.receiptId})">View</button>
-          <button class="btn-del" onclick="deleteReceipt(${r.receiptId})">Delete</button>
-        </td>
-      </tr>`).join("");
-
-    status.textContent = list.length ? "" : "No receipts saved yet.";
+    allReceipts = data;
+    renderList();
   } catch (e) {
     console.error(e);
     status.textContent = "Failed to load receipts: " + e.message;
+  }
+}
+
+function renderList() {
+  const q = document.getElementById("listSearch").value.trim().toLowerCase();
+  const rows = allReceipts.filter(r =>
+    !q ||
+    (r.customerName || "").toLowerCase().includes(q) ||
+    (r.customerPhone || "").includes(q)
+  );
+
+  document.getElementById("listBody").innerHTML = rows.slice().reverse().map(r => `
+    <tr>
+      <td>${r.receiptNumber || ""}</td>
+      <td>${fmtDate(r.receiptDate)}</td>
+      <td>${r.customerName || ""}</td>
+      <td>${r.machineModel || "-"}</td>
+      <td>${fmt(r.totalAmount)}</td>
+      <td>${fmt(Math.max(0, Number(r.balance || 0)))}</td>
+      <td>
+        <button class="btn-view" onclick="viewReceipt(${r.receiptId})">View</button>
+        <button class="btn-del" onclick="deleteReceipt(${r.receiptId})">Delete</button>
+      </td>
+    </tr>`).join("");
+
+  if (q) {
+    const due = rows.reduce((s, r) => s + Math.max(0, Number(r.balance || 0)), 0);
+    document.getElementById("listStatus").textContent =
+      "Total balance for this search: ₹" + fmt(due);
+  } else {
+    document.getElementById("listStatus").textContent =
+      allReceipts.length ? "" : "No receipts saved yet.";
   }
 }
 
@@ -591,6 +583,7 @@ function showDetail(r) {
   document.getElementById("dNo").textContent = r.receiptNumber || "";
   document.getElementById("dCust").textContent = r.customerName || "";
   document.getElementById("dPhone").textContent = r.customerPhone || "-";
+  document.getElementById("dMachine").textContent = r.machineModel || "-";
   document.getElementById("dTotal").textContent = fmt(r.totalAmount);
   document.getElementById("dPaid").textContent = fmt(r.totalPaid);
   document.getElementById("dBalance").textContent = fmt(balance);
@@ -602,7 +595,7 @@ function showDetail(r) {
       <td>${i.quantity}</td>
       <td>${fmt(i.unitPrice)}</td>
       <td>${fmt(i.subtotal)}</td>
-    </tr>`).join("");
+    </tr>`).join("") || `<tr><td colspan="4">Balance amount only (no product)</td></tr>`;
 
   const payments = r.payments || [];
   document.getElementById("payHistory").innerHTML = payments.length
@@ -627,7 +620,7 @@ function closeDetail() {
   document.getElementById("rBadge").textContent = "New Receipt";
 }
 
-// ===== ADVANCE PREVIEW (live, not saved until Save Payment) =====
+// ===== ADVANCE PREVIEW (live, saved only on Save Payment) =====
 function updatePayPreview() {
   const total = Number(currentReceipt ? currentReceipt.totalAmount : 0);
   const paid = Number(currentReceipt ? currentReceipt.totalPaid : 0);
@@ -638,7 +631,6 @@ function updatePayPreview() {
   document.getElementById("pPaidNow").textContent = fmt(paid);
   document.getElementById("pAfter").textContent = fmt(after);
 
-  // Receipt Details card balance also updates live
   if (currentReceipt) {
     document.getElementById("dBalance").textContent = fmt(after);
   }
@@ -678,6 +670,7 @@ async function addPayment() {
 
     document.getElementById("payNote").value = "";
     showDetail(data);
+    loadList();
     alert("Payment saved");
   } catch (e) {
     console.error(e);
@@ -714,6 +707,7 @@ function fillSheet(r) {
 
   document.getElementById("sName").textContent = r.customerName || "";
   document.getElementById("sPhone").textContent = r.customerPhone ? "Phone: " + r.customerPhone : "";
+  document.getElementById("sMachine").textContent = r.machineModel ? "Machine: " + r.machineModel : "";
   document.getElementById("sNo").textContent = r.receiptNumber || "";
   document.getElementById("sDate").textContent = fmtDate(r.receiptDate);
 
@@ -724,7 +718,7 @@ function fillSheet(r) {
       <td class="c">${i.quantity}</td>
       <td class="r">${fmt(i.unitPrice)}</td>
       <td class="r">${fmt(i.subtotal)}</td>
-    </tr>`).join("");
+    </tr>`).join("") || `<tr><td colspan="5">Balance amount only</td></tr>`;
 
   document.getElementById("sRowDisc").style.display = discount > 0 ? "flex" : "none";
   document.getElementById("sRowGst").style.display = gstAmt > 0 ? "flex" : "none";
@@ -768,7 +762,6 @@ async function shareReceipt() {
     const file = new File([blob], fileName, { type: "image/png" });
     const text = buildMessage(r);
 
-    // Mobile: WhatsApp share sheet with image attached
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({ files: [file], text: text });
@@ -778,7 +771,6 @@ async function shareReceipt() {
       }
     }
 
-    // Desktop: download image and open WhatsApp Web with the message
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = fileName;
