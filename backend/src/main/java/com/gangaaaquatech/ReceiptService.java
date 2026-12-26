@@ -18,31 +18,35 @@ public class ReceiptService {
         if (r.getCustomerName() == null || r.getCustomerName().trim().isEmpty()) {
             throw new RuntimeException("Please enter customer name");
         }
-
-        if (r.getItems() == null || r.getItems().isEmpty()) {
-            throw new RuntimeException("Please add at least one product");
-        }
-
         r.setCustomerName(r.getCustomerName().trim());
 
-        // Item subtotals
+        boolean hasItems = r.getItems() != null && !r.getItems().isEmpty();
         double subtotal = 0;
-        for (ReceiptItem item : r.getItems()) {
-            if (item.getQuantity() <= 0) {
-                throw new RuntimeException("Invalid product quantity");
+
+        if (hasItems) {
+            for (ReceiptItem item : r.getItems()) {
+                if (item.getQuantity() <= 0) {
+                    throw new RuntimeException("Invalid product quantity");
+                }
+                item.setSubtotal(item.getQuantity() * item.getUnitPrice());
+                item.setReceipt(r);
+                subtotal += item.getSubtotal();
             }
-            item.setSubtotal(item.getQuantity() * item.getUnitPrice());
-            item.setReceipt(r);
-            subtotal += item.getSubtotal();
+        } else {
+            // No product: balance amount is the bill amount
+            if (r.getTotalAmount() <= 0) {
+                throw new RuntimeException("Please enter balance amount");
+            }
+            subtotal = r.getTotalAmount();
+            r.setDiscountAmount(0);
+            r.setGstPercentage(0);
         }
 
-        // Discount (optional, 0 na skip)
         double discount = r.getDiscountAmount();
         if (discount < 0 || discount > subtotal) {
             throw new RuntimeException("Invalid discount amount");
         }
 
-        // GST (optional, 0 na skip)
         double gstPct = r.getGstPercentage();
         if (gstPct < 0 || gstPct > 100) {
             throw new RuntimeException("Invalid GST percentage");
@@ -55,7 +59,6 @@ public class ReceiptService {
         r.setGstAmount(gst);
         r.setTotalAmount(taxable + gst);
 
-        // Temporary unique value first, then RCP number from ID
         r.setReceiptNumber("TMP-" + UUID.randomUUID().toString().substring(0, 8));
         Receipt saved = receiptRepository.save(r);
 

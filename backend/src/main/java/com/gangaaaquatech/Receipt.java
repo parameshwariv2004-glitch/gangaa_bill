@@ -17,6 +17,7 @@ public class Receipt {
     private String customerName;
     private String customerPhone;
     private String customerAddress;
+    private String machineModel;
     private LocalDateTime receiptDate = LocalDateTime.now();
 
     private double subtotal;
@@ -42,6 +43,9 @@ public class Receipt {
 
     public String getCustomerAddress() { return customerAddress; }
     public void setCustomerAddress(String customerAddress) { this.customerAddress = customerAddress; }
+
+    public String getMachineModel() { return machineModel; }
+    public void setMachineModel(String machineModel) { this.machineModel = machineModel; }
 
     public LocalDateTime getReceiptDate() { return receiptDate; }
     public void setReceiptDate(LocalDateTime receiptDate) { this.receiptDate = receiptDate; }

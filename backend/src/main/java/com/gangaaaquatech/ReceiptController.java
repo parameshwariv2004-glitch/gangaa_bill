@@ -27,6 +27,7 @@ public class ReceiptController {
 
     // CREATE RECEIPT
     @PostMapping
+    @Transactional
     public ResponseEntity<?> create(@RequestBody Receipt r) {
         try {
             Receipt saved = receiptService.createReceipt(r);
@@ -37,19 +38,30 @@ public class ReceiptController {
         }
     }
 
-    // LIST ALL RECEIPTS
+    // LIST ALL RECEIPTS (with paid and balance)
     @GetMapping
     @Transactional(readOnly = true)
     public ResponseEntity<?> getAll() {
         try {
+            Map<Integer, Double> paidMap = new HashMap<>();
+            for (Payment p : paymentRepository.findAll()) {
+                if (p.getReceiptId() == null) continue;
+                paidMap.merge(p.getReceiptId(), p.getAmount(), Double::sum);
+            }
+
             List<Map<String, Object>> result = new ArrayList<>();
             for (Receipt r : receiptRepository.findAll()) {
+                double paid = paidMap.getOrDefault(r.getReceiptId(), 0.0);
                 Map<String, Object> m = new HashMap<>();
                 m.put("receiptId", r.getReceiptId());
                 m.put("receiptNumber", r.getReceiptNumber());
                 m.put("customerName", r.getCustomerName());
+                m.put("customerPhone", r.getCustomerPhone() == null ? "" : r.getCustomerPhone());
+                m.put("machineModel", r.getMachineModel() == null ? "" : r.getMachineModel());
                 m.put("receiptDate", r.getReceiptDate() == null ? "" : r.getReceiptDate().toString());
                 m.put("totalAmount", r.getTotalAmount());
+                m.put("totalPaid", paid);
+                m.put("balance", r.getTotalAmount() - paid);
                 result.add(m);
             }
             return ResponseEntity.ok(result);
@@ -75,8 +87,7 @@ public class ReceiptController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("message", "Receipt not found"));
         }
-        List<Payment> payments = paymentRepository.findAll();
-        for (Payment p : payments) {
+        for (Payment p : paymentRepository.findAll()) {
             if (id.equals(p.getReceiptId())) {
                 paymentRepository.delete(p);
             }
@@ -105,7 +116,7 @@ public class ReceiptController {
         return getOneInternal(id);
     }
 
-    // Shared: build receipt JSON with items, payments, totals and balance
+    // Shared: receipt JSON with items, payments, totals and balance
     @Transactional(readOnly = true)
     public ResponseEntity<?> getOneInternal(Integer id) {
         Receipt r = receiptRepository.findById(id).orElse(null);
@@ -145,6 +156,7 @@ public class ReceiptController {
         out.put("customerName", r.getCustomerName());
         out.put("customerPhone", r.getCustomerPhone() == null ? "" : r.getCustomerPhone());
         out.put("customerAddress", r.getCustomerAddress() == null ? "" : r.getCustomerAddress());
+        out.put("machineModel", r.getMachineModel() == null ? "" : r.getMachineModel());
         out.put("receiptDate", r.getReceiptDate() == null ? "" : r.getReceiptDate().toString());
         out.put("items", itemList);
         out.put("subtotal", r.getSubtotal());
