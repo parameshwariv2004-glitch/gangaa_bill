@@ -40,19 +40,22 @@
   button { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 700; color: #fff; background: #0a8197; }
   button:hover { opacity: .92; }
   .btn-add { background: #2e7d5b; margin-top: 14px; }
-  .btn-del { background: #c0392b; padding: 6px 12px; }
+  .btn-del { background: #c0392b; padding: 6px 12px; font-size: 15px; }
+  .btn-edit { background: #b7791f; padding: 6px 12px; font-size: 15px; }
+  .btn-view { background: #0a8197; padding: 6px 12px; font-size: 15px; }
+  .btn-wa { background: #25d366; }
+  .btn-wa-sm { background: #25d366; padding: 6px 12px; font-size: 15px; }
   .btn-save { font-size: 18px; padding: 12px 28px; }
-  .btn-view { background: #0a8197; padding: 6px 14px; font-size: 15px; }
+  .btn-cancel { background: #7f8c8d; }
   .btn-close { background: #7f8c8d; }
   .btn-pay { background: #2e7d5b; }
   .btn-pdf { background: #0f3b50; }
-  .btn-wa { background: #25d366; }
 
   .totals { margin-top: 20px; text-align: right; font-size: 17px; line-height: 2; }
   .totals .grand { font-size: 22px; font-weight: 700; color: #0f3b50; }
   .actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
   .list-table td, .list-table th { font-size: 15px; }
-  .list-table td button { margin-right: 6px; }
+  .list-table td button { margin-right: 6px; margin-bottom: 4px; }
   .status { font-size: 15px; color: #555; margin-top: 8px; font-weight: 700; }
 
   .detail { display: none; }
@@ -66,9 +69,7 @@
 
   /* ===== RECEIPT SHEET (print / image) ===== */
   #receiptArea { display: none; }
-  #receiptArea.capture {
-    display: block; position: fixed; top: 0; left: 0; z-index: 9999; width: 750px;
-  }
+  #receiptArea.capture { display: block; position: fixed; top: 0; left: 0; z-index: 9999; width: 750px; }
 
   @page { size: A4; margin: 10mm; }
 
@@ -123,9 +124,9 @@
       <div class="badge" id="rBadge">New Receipt</div>
     </div>
 
-    <!-- CREATE RECEIPT -->
+    <!-- CUSTOMER + PRODUCT ENTRY -->
     <div class="card">
-      <h2>Customer Details</h2>
+      <h2 id="formTitle">Customer Details</h2>
       <div class="grid">
         <div>
           <label>Customer Name *</label>
@@ -139,18 +140,12 @@
           <label>Customer Address</label>
           <input id="custAddr" placeholder="Enter address">
         </div>
-        <div>
-          <label>Machine Model</label>
-          <input id="machineModel" placeholder="Example: Spun 10 inch">
-        </div>
+        
         <div>
           <label>Receipt Date</label>
           <input id="rDateInput" type="date" readonly>
         </div>
-        <div>
-          <label>Balance Amount ₹ (only if no product)</label>
-          <input id="balanceAmt" type="number" min="0" placeholder="Example: 5000">
-        </div>
+        
       </div>
     </div>
 
@@ -166,7 +161,7 @@
     </div>
 
     <div class="card">
-      <h2>Charges</h2>
+      <h2>Charges and Total</h2>
       <div class="grid">
         <div>
           <label>GST % (optional)</label>
@@ -184,14 +179,39 @@
         GST: ₹<span id="gst">0.00</span><br>
         <span class="grand">Total: ₹<span id="tot">0.00</span></span>
       </div>
+    </div>
 
-      <div class="actions">
-        <button class="btn-save" onclick="saveReceipt()">Save Receipt</button>
+    <!-- ADVANCE PAID NOW (hidden while editing) -->
+    <div class="card" id="payCard">
+      <h2>Payment</h2>
+      <div class="pay-summary">
+        <div><span>Total Amount:</span> ₹<span id="payTotal">0.00</span></div>
+        <div class="pay-after"><span>Remaining Balance:</span> ₹<span id="remainNow">0.00</span></div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Advance Paid Now ₹</label>
+          <input id="advNow" type="number" min="0" placeholder="Example: 200" oninput="updateRemain()">
+        </div>
+        <div>
+          <label>Payment Mode</label>
+          <select id="advMode">
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Card</option>
+            <option>Bank Transfer</option>
+          </select>
+        </div>
       </div>
     </div>
 
+    <div class="actions">
+      <button class="btn-cancel" id="cancelBtn" onclick="resetForm()" style="display:none;">Cancel Edit</button>
+      <button class="btn-save" id="saveBtn" onclick="saveReceipt()">Save Receipt</button>
+    </div>
+
     <!-- RECEIPT DETAIL -->
-    <div class="card detail" id="detailCard">
+    <div class="card detail" id="detailCard" style="margin-top: 22px;">
       <h2>Receipt Details</h2>
       <div class="detail-head">
         <div class="info">
@@ -215,13 +235,11 @@
       </table>
 
       <h2 style="margin-top: 22px;">Add Advance Payment</h2>
-
       <div class="pay-summary">
         <div><span>Total Amount:</span> ₹<span id="pTotal">0.00</span></div>
         <div><span>Advance Paid So Far:</span> ₹<span id="pPaidNow">0.00</span></div>
         <div class="pay-after"><span>Balance After Advance:</span> ₹<span id="pAfter">0.00</span></div>
       </div>
-
       <div class="grid">
         <div>
           <label>Advance Amount ₹ *</label>
@@ -261,7 +279,7 @@
       </div>
     </div>
 
-    <!-- SAVED RECEIPTS LIST -->
+    <!-- SAVED RECEIPTS -->
     <div class="card">
       <h2>Saved Receipts</h2>
       <input id="listSearch" placeholder="Search by customer name or phone..." oninput="renderList()" style="margin-bottom: 14px;">
@@ -349,14 +367,13 @@
 
 <script>
 const API = "https://gangaa-bill.onrender.com";
-
-const SHOP = {
-  name: "SRI GANGAA AQUA TECH"
-};
+const SHOP = { name: "SRI GANGAA AQUA TECH" };
 
 let products = [];
 let allReceipts = [];
 let currentReceipt = null;
+let editingId = null;
+let lastTotal = 0;
 
 document.getElementById("rDateInput").valueAsDate = new Date();
 
@@ -367,20 +384,13 @@ function authHeaders() {
   return headers;
 }
 
-function priceOf(p) {
-  return Number(p.productPrice ?? 0);
-}
-
-function fmt(n) {
-  return Number(n || 0).toFixed(2);
-}
-
+function priceOf(p) { return Number(p.productPrice ?? 0); }
+function fmt(n) { return Number(n || 0).toFixed(2); }
 function fmtDate(d) {
   if (!d) return "";
   const dt = new Date(d);
   return isNaN(dt) ? d : dt.toLocaleDateString("en-IN");
 }
-
 function logout() {
   localStorage.removeItem("token");
   window.location.href = "login.html";
@@ -437,41 +447,65 @@ function getItems() {
   }).filter(i => i.productName);
 }
 
+// Recalculates everything on screen: amounts, total, remaining balance
 function calc() {
-  const rows = document.querySelectorAll("#itemsBody tr");
-  const items = getItems();
   let sub = 0;
-
-  rows.forEach((tr, i) => {
-    const amt = items[i] ? items[i].quantity * items[i].unitPrice : 0;
-    tr.querySelector(".pAmt").textContent = amt.toFixed(2);
+  document.querySelectorAll("#itemsBody tr").forEach(tr => {
+    const sel = tr.querySelector(".pSelect");
+    const qty = parseInt(tr.querySelector(".pQty").value) || 0;
+    const price = parseFloat(tr.querySelector(".pPrice").value) || 0;
+    const amt = sel.value ? qty * price : 0;
+    tr.querySelector(".pAmt").textContent = fmt(amt);
     sub += amt;
   });
 
-  const disc = parseFloat(document.getElementById("discount").value) || 0;
-  const gstP = parseFloat(document.getElementById("gstPct").value) || 0;
-  const taxable = sub - disc;
-  const gst = taxable * gstP / 100;
+  let disc = 0, gst = 0, tot = 0;
+  if (getItems().length > 0) {
+    disc = parseFloat(document.getElementById("discount").value) || 0;
+    const gstP = parseFloat(document.getElementById("gstPct").value) || 0;
+    const taxable = sub - disc;
+    gst = taxable * gstP / 100;
+    tot = taxable + gst;
+  } else {
+    sub = parseFloat(document.getElementById("balanceAmt").value) || 0;
+    tot = sub;
+  }
 
-  document.getElementById("sub").textContent = sub.toFixed(2);
-  document.getElementById("disc").textContent = disc.toFixed(2);
-  document.getElementById("gst").textContent = gst.toFixed(2);
-  document.getElementById("tot").textContent = (taxable + gst).toFixed(2);
+  document.getElementById("sub").textContent = fmt(sub);
+  document.getElementById("disc").textContent = fmt(disc);
+  document.getElementById("gst").textContent = fmt(gst);
+  document.getElementById("tot").textContent = fmt(tot);
+  document.getElementById("payTotal").textContent = fmt(tot);
+
+  lastTotal = tot;
+  updateRemain();
+}
+
+// Remaining balance = total - advance paid now (live)
+function updateRemain() {
+  const adv = parseFloat(document.getElementById("advNow").value) || 0;
+  document.getElementById("remainNow").textContent = fmt(Math.max(0, lastTotal - adv));
+}
+
+function setEditMode(id) {
+  editingId = id;
+  document.getElementById("saveBtn").textContent = id ? "Update Receipt" : "Save Receipt";
+  document.getElementById("cancelBtn").style.display = id ? "inline-block" : "none";
+  document.getElementById("payCard").style.display = id ? "none" : "block";
+  document.getElementById("formTitle").textContent = id ? "Edit Receipt" : "Customer Details";
+  document.getElementById("rBadge").textContent = id ? "Editing" : "New Receipt";
 }
 
 function resetForm() {
-  document.getElementById("custName").value = "";
-  document.getElementById("custPhone").value = "";
-  document.getElementById("custAddr").value = "";
-  document.getElementById("machineModel").value = "";
-  document.getElementById("balanceAmt").value = "";
-  document.getElementById("discount").value = "";
-  document.getElementById("gstPct").value = "";
+  ["custName", "custPhone", "custAddr", "machineModel", "balanceAmt", "discount", "gstPct", "advNow"]
+    .forEach(id => document.getElementById(id).value = "");
+  document.getElementById("advMode").value = "Cash";
   document.getElementById("itemsBody").innerHTML = "";
+  setEditMode(null);
   addRow();
 }
 
-// ===== SAVE RECEIPT =====
+// ===== SAVE (new or update) =====
 async function saveReceipt() {
   const name = document.getElementById("custName").value.trim();
   if (!name) { alert("Please enter the customer name"); return; }
@@ -483,6 +517,10 @@ async function saveReceipt() {
     alert("Please select a product, or enter the balance amount");
     return;
   }
+
+  const advance = editingId ? 0 : (parseFloat(document.getElementById("advNow").value) || 0);
+  if (advance < 0) { alert("Advance cannot be negative"); return; }
+  if (advance > lastTotal) { alert("Advance cannot be more than the total"); return; }
 
   const body = {
     customerName: name,
@@ -496,25 +534,84 @@ async function saveReceipt() {
   };
 
   try {
-    const res = await fetch(API + "/receipts", {
-      method: "POST",
+    const url = editingId ? `${API}/receipts/${editingId}` : `${API}/receipts`;
+    const res = await fetch(url, {
+      method: editingId ? "PUT" : "POST",
       headers: authHeaders(),
       body: JSON.stringify(body)
     });
-    const data = await res.json().catch(() => ({}));
+    let data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.message || "Status " + res.status);
 
+    // Advance paid now is saved as the first payment
+    if (!editingId && advance > 0) {
+      const pr = await fetch(`${API}/receipts/${data.receiptId}/payments`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          amount: advance,
+          paymentMode: document.getElementById("advMode").value,
+          note: "Advance at billing"
+        })
+      });
+      const pd = await pr.json().catch(() => ({}));
+      if (!pr.ok) throw new Error(pd.message || "Status " + pr.status);
+      data = pd;
+    }
+
+    const wasEdit = !!editingId;
     resetForm();
     loadList();
     showDetail(data);
-    alert("Receipt saved: " + data.receiptNumber);
+    alert(wasEdit
+      ? "Receipt updated: " + data.receiptNumber
+      : "Receipt saved: " + data.receiptNumber + (advance > 0 ? "\nAdvance: Rs. " + fmt(advance) : ""));
   } catch (e) {
     console.error(e);
     alert("Failed to save receipt: " + e.message);
   }
 }
 
-// ===== LIST (search + balance) =====
+// ===== EDIT (loads receipt into the form) =====
+async function editReceipt(id) {
+  try {
+    const res = await fetch(`${API}/receipts/${id}`, { headers: authHeaders() });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
+
+    resetForm();
+    document.getElementById("custName").value = data.customerName || "";
+    document.getElementById("custPhone").value = data.customerPhone || "";
+    document.getElementById("custAddr").value = data.customerAddress || "";
+    document.getElementById("machineModel").value = data.machineModel || "";
+
+    document.getElementById("itemsBody").innerHTML = "";
+    const items = data.items || [];
+    if (items.length) {
+      document.getElementById("discount").value = data.discountAmount || "";
+      document.getElementById("gstPct").value = data.gstPercentage || "";
+      items.forEach(i => {
+        addRow();
+        const tr = document.getElementById("itemsBody").lastElementChild;
+        tr.querySelector(".pSelect").value = String(i.productId ?? "");
+        tr.querySelector(".pQty").value = i.quantity;
+        tr.querySelector(".pPrice").value = i.unitPrice;
+      });
+    } else {
+      document.getElementById("balanceAmt").value = data.totalAmount || "";
+      addRow();
+    }
+
+    setEditMode(id);
+    calc();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (e) {
+    console.error(e);
+    alert("Failed to open receipt for edit: " + e.message);
+  }
+}
+
+// ===== LIST (search + balance + buttons) =====
 async function loadList() {
   const status = document.getElementById("listStatus");
   status.textContent = "Loading...";
@@ -548,17 +645,17 @@ function renderList() {
       <td>${fmt(Math.max(0, Number(r.balance || 0)))}</td>
       <td>
         <button class="btn-view" onclick="viewReceipt(${r.receiptId})">View</button>
+        <button class="btn-edit" onclick="editReceipt(${r.receiptId})">Edit</button>
+        <button class="btn-wa-sm" onclick="shareById(${r.receiptId})">WhatsApp</button>
         <button class="btn-del" onclick="deleteReceipt(${r.receiptId})">Delete</button>
       </td>
     </tr>`).join("");
 
   if (q) {
     const due = rows.reduce((s, r) => s + Math.max(0, Number(r.balance || 0)), 0);
-    document.getElementById("listStatus").textContent =
-      "Total balance for this search: ₹" + fmt(due);
+    document.getElementById("listStatus").textContent = "Total balance for this search: ₹" + fmt(due);
   } else {
-    document.getElementById("listStatus").textContent =
-      allReceipts.length ? "" : "No receipts saved yet.";
+    document.getElementById("listStatus").textContent = allReceipts.length ? "" : "No receipts saved yet.";
   }
 }
 
@@ -571,6 +668,19 @@ async function viewReceipt(id) {
   } catch (e) {
     console.error(e);
     alert("Failed to open receipt: " + e.message);
+  }
+}
+
+async function shareById(id) {
+  try {
+    const res = await fetch(`${API}/receipts/${id}`, { headers: authHeaders() });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Status " + res.status);
+    showDetail(data);
+    await shareReceipt();
+  } catch (e) {
+    console.error(e);
+    alert("Failed to share receipt: " + e.message);
   }
 }
 
@@ -617,10 +727,8 @@ function showDetail(r) {
 function closeDetail() {
   currentReceipt = null;
   document.getElementById("detailCard").style.display = "none";
-  document.getElementById("rBadge").textContent = "New Receipt";
 }
 
-// ===== ADVANCE PREVIEW (live, saved only on Save Payment) =====
 function updatePayPreview() {
   const total = Number(currentReceipt ? currentReceipt.totalAmount : 0);
   const paid = Number(currentReceipt ? currentReceipt.totalPaid : 0);
@@ -630,10 +738,7 @@ function updatePayPreview() {
   document.getElementById("pTotal").textContent = fmt(total);
   document.getElementById("pPaidNow").textContent = fmt(paid);
   document.getElementById("pAfter").textContent = fmt(after);
-
-  if (currentReceipt) {
-    document.getElementById("dBalance").textContent = fmt(after);
-  }
+  if (currentReceipt) document.getElementById("dBalance").textContent = fmt(after);
 }
 
 function payFullBalance() {
@@ -643,7 +748,6 @@ function payFullBalance() {
   updatePayPreview();
 }
 
-// ===== ADD PAYMENT (saved to database) =====
 async function addPayment() {
   if (!currentReceipt) return;
 
@@ -678,19 +782,16 @@ async function addPayment() {
   }
 }
 
-// ===== DELETE =====
 async function deleteReceipt(id) {
   if (!confirm("Are you sure you want to delete this receipt?")) return;
 
   try {
-    const res = await fetch(`${API}/receipts/${id}`, {
-      method: "DELETE",
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API}/receipts/${id}`, { method: "DELETE", headers: authHeaders() });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.message || "Status " + res.status);
 
     if (currentReceipt && currentReceipt.receiptId === id) closeDetail();
+    if (editingId === id) resetForm();
     loadList();
   } catch (e) {
     console.error(e);
