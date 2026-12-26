@@ -26,7 +26,7 @@ public class Receipt {
     private double gstAmount;
     private double totalAmount;
 
-    @OneToMany(mappedBy = "receipt", cascade = CascadeType.ALL, orphanRemoval = true)
+        @OneToMany(mappedBy = "receipt", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ReceiptItem> items = new ArrayList<>();
 
     public Integer getReceiptId() { return receiptId; }
