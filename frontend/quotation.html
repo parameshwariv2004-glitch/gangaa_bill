@@ -102,6 +102,8 @@
   .sheet-sum .grand { border-top: 1px solid #555; margin-top: 4px; padding-top: 6px; font-size: 16px; font-weight: 700; }
 
   .sheet-note { margin-top: 28px; font-size: 13px; }
+    .sidebar a { display: block; padding: 14px 18px; margin: 8px 0; color: #fff; text-decoration: none; border-radius: 7px; font-size: 17px; }
+  .sidebar a:hover, .sidebar a.active { background: #0a7b93; }
 
   @media (max-width: 800px) {
     .layout { flex-direction: column; }
@@ -117,8 +119,9 @@
     <div class="logo-text">GANGAA<br>AQUA TECH</div>
     
     <a class="nav-item" href="billing.html">Create Bill</a>
-    <a class="nav-item active" href="quotation.html">Quotation</a>
+    
     <a class="nav-item active" href="receipt.html">Receipt</a>
+    <a href="#" onclick="logout(); return false;">Logout</a>
     
     
   </aside>
