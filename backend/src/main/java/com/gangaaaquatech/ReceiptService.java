@@ -14,30 +14,75 @@ public class ReceiptService {
 
     @Transactional
     public Receipt createReceipt(Receipt r) {
+        checkName(r);
+        r.setCustomerName(r.getCustomerName().trim());
 
+        double balance = r.getTotalAmount();
+        if (r.getItems() != null) {
+            for (ReceiptItem item : r.getItems()) {
+                item.setReceipt(r);
+            }
+        }
+        applyTotals(r, balance);
+
+        r.setReceiptNumber("TMP-" + UUID.randomUUID().toString().substring(0, 8));
+        Receipt saved = receiptRepository.save(r);
+
+        saved.setReceiptNumber(String.format("RCP-%05d", saved.getReceiptId()));
+        return receiptRepository.save(saved);
+    }
+
+    @Transactional
+    public Receipt updateReceipt(Integer id, Receipt in) {
+        Receipt existing = receiptRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Receipt not found"));
+
+        checkName(in);
+        existing.setCustomerName(in.getCustomerName().trim());
+        existing.setCustomerPhone(in.getCustomerPhone());
+        existing.setCustomerAddress(in.getCustomerAddress());
+        existing.setMachineModel(in.getMachineModel());
+        existing.setDiscountAmount(in.getDiscountAmount());
+        existing.setGstPercentage(in.getGstPercentage());
+
+        // Products replace aagum; payments untouched
+        existing.getItems().clear();
+        if (in.getItems() != null) {
+            for (ReceiptItem item : in.getItems()) {
+                item.setItemId(null);
+                item.setReceipt(existing);
+                existing.getItems().add(item);
+            }
+        }
+
+        applyTotals(existing, in.getTotalAmount());
+        return receiptRepository.save(existing);
+    }
+
+    private void checkName(Receipt r) {
         if (r.getCustomerName() == null || r.getCustomerName().trim().isEmpty()) {
             throw new RuntimeException("Please enter customer name");
         }
-        r.setCustomerName(r.getCustomerName().trim());
+    }
 
-        boolean hasItems = r.getItems() != null && !r.getItems().isEmpty();
+    // Subtotal, discount, GST and total calculate pannum.
+    // balanceBase: products illana mattum use aagum.
+    private void applyTotals(Receipt r, double balanceBase) {
         double subtotal = 0;
 
-        if (hasItems) {
+        if (r.getItems() != null && !r.getItems().isEmpty()) {
             for (ReceiptItem item : r.getItems()) {
                 if (item.getQuantity() <= 0) {
                     throw new RuntimeException("Invalid product quantity");
                 }
                 item.setSubtotal(item.getQuantity() * item.getUnitPrice());
-                item.setReceipt(r);
                 subtotal += item.getSubtotal();
             }
         } else {
-            // No product: balance amount is the bill amount
-            if (r.getTotalAmount() <= 0) {
+            if (balanceBase <= 0) {
                 throw new RuntimeException("Please enter balance amount");
             }
-            subtotal = r.getTotalAmount();
+            subtotal = balanceBase;
             r.setDiscountAmount(0);
             r.setGstPercentage(0);
         }
@@ -58,11 +103,5 @@ public class ReceiptService {
         r.setSubtotal(subtotal);
         r.setGstAmount(gst);
         r.setTotalAmount(taxable + gst);
-
-        r.setReceiptNumber("TMP-" + UUID.randomUUID().toString().substring(0, 8));
-        Receipt saved = receiptRepository.save(r);
-
-        saved.setReceiptNumber(String.format("RCP-%05d", saved.getReceiptId()));
-        return receiptRepository.save(saved);
     }
 }

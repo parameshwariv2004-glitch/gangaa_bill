@@ -38,6 +38,19 @@ public class ReceiptController {
         }
     }
 
+    // UPDATE RECEIPT (details, products, discount, GST, balance; payments stay)
+    @PutMapping("/{id}")
+    @Transactional
+    public ResponseEntity<?> update(@PathVariable Integer id, @RequestBody Receipt r) {
+        try {
+            receiptService.updateReceipt(id, r);
+            return getOneInternal(id);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", String.valueOf(e.getMessage())));
+        }
+    }
+
     // LIST ALL RECEIPTS (with paid and balance)
     @GetMapping
     @Transactional(readOnly = true)
@@ -129,6 +142,7 @@ public class ReceiptController {
         if (r.getItems() != null) {
             for (ReceiptItem i : r.getItems()) {
                 Map<String, Object> im = new HashMap<>();
+                im.put("productId", i.getProductId());
                 im.put("productName", i.getProductName());
                 im.put("quantity", i.getQuantity());
                 im.put("unitPrice", i.getUnitPrice());
