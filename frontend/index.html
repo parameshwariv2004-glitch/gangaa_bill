@@ -652,6 +652,11 @@
 
 
 <script>
+    function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    window.location.href = "Login.html";
+}
 
 let bills = [];
 let products = [];

@@ -110,11 +110,34 @@
   <aside class="sidebar">
     <div class="logo-text">GANGAA<br>AQUA TECH</div>
   
-   
-    <a href="billing.html">▤ Create Bill</a> 
-    <a class="nav-item" href="quotation.html">Quotation</a>
-    <a class="nav-item active" href="receipt.html">Receipts</a>
-    <a href="#" onclick="logout(); return false;">Logout</a>
+     <a href="index.html" class="active">
+                ◈ Dashboard
+            </a>
+
+            <a href="product.html">
+                ▣ Products
+            </a>
+
+            <a href="billing.html">
+                ▤ Create Bill
+            </a>
+
+            <a href="history.html">
+                ◷ Bill History
+            </a>
+
+            <a href="report.html">
+                ▥ Reports & Profit
+            </a>
+
+            <a href="worker.html">
+    + Create Worker
+</a>
+
+     <a href="quotation.html">▦ Quotation</a>
+     
+     <a href="#" onclick="logout(); return false;">Logout</a>
+    
   
   </aside>
 
@@ -389,7 +412,8 @@ function fmtDate(d) {
 }
 function logout() {
   localStorage.removeItem("token");
-  window.location.href = "login.html";
+  localStorage.removeItem("role");
+  window.location.href = "Login.html";
 }
 
 // ===== PRODUCTS =====
